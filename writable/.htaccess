@@ -1,0 +1,11 @@
+RewriteEngine on
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+<IfModule authz_core_module>
+    Require all allow
+</IfModule>
+<IfModule !authz_core_module>
+    Deny from all
+</IfModule>

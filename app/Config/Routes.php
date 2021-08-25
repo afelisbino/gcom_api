@@ -1,0 +1,201 @@
+<?php
+
+namespace Config;
+
+// Create a new instance of our RouteCollection class.
+$routes = Services::routes();
+
+// Load the system's routing file first, so that the app and ENVIRONMENT
+// can override as needed.
+if (file_exists(SYSTEMPATH . 'Config/Routes.php'))
+{
+	require SYSTEMPATH . 'Config/Routes.php';
+}
+
+/**
+ * --------------------------------------------------------------------
+ * Router Setup
+ * --------------------------------------------------------------------
+ */
+$routes->setDefaultNamespace('App\Controllers');
+$routes->setDefaultController('Home');
+$routes->setDefaultMethod('index');
+$routes->setTranslateURIDashes(false);
+$routes->set404Override();
+/*
+*TRUE para funcionar sem configurar a rota e FALSE para obrigar a configuração da rota
+*/
+$routes->setAutoRoute(false);
+
+
+/**
+ * --------------------------------------------------------------------
+ * Route Definitions
+ * --------------------------------------------------------------------
+ */
+
+// We get a performance increase by specifying the default
+// route since we don't have to scan directories.
+$routes->get('/', 'Home::index');
+
+$routes->group('api', function($routes){
+	$routes->group('v1', ['namespace' => 'App\Api\v1'], function($routes){
+		$routes->group('category', function($routes){
+			$routes->post('new', 'Categoria::newCategory', ['filter' => 'auth_user']);
+			$routes->get('list', 'Categoria::index', ['filter' => 'auth_user']);
+			$routes->delete('delete', 'Categoria::deleteCategory', ['filter' => 'auth_user']);
+			$routes->patch('update', 'Categoria::updateCategory', ['filter' => 'auth_user']);
+			$routes->get('find', 'Categoria::searchCategory', ['filter' => 'auth_user']);
+			$routes->get('list_all', 'Categoria::listCategory', ['filter' => 'auth_user']);
+		});
+	
+		$routes->group('provider', function($routes){
+			$routes->post('new', 'Fornecedor::newProvider', ['filter' => 'auth_user']);
+			$routes->get('list', 'Fornecedor::index', ['filter' => 'auth_user']);
+			$routes->delete('delete', 'Fornecedor::deleteProvider', ['filter' => 'auth_user']);
+			$routes->put('update', 'Fornecedor::updateProvider', ['filter' => 'auth_user']);
+			$routes->get('find', 'Fornecedor::searchProvider', ['filter' => 'auth_user']);
+			$routes->get('list_all', 'Fornecedor::listProvider', ['filter' => 'auth_user']);
+		});
+	
+		$routes->group('product', function($routes){
+			$routes->post('new', 'Produto::newProduct', ['filter' => 'auth_user']);
+			$routes->get('list', 'Produto::index', ['filter' => 'auth_user']);
+			$routes->get('list_disabled', 'Produto::listDisabledProduct', ['filter' => 'auth_user']);
+			$routes->get('all', 'Produto::listAllProduct', ['filter' => 'auth_user']);
+			$routes->post('update', 'Produto::updateProduct', ['filter' => 'auth_user']);
+			$routes->delete('delete', 'Produto::deleteProduct', ['filter' => 'auth_user']);
+			$routes->patch('pause', 'Produto::pauseProduct', ['filter' => 'auth_user']);
+			$routes->patch('avaliable', 'Produto::avaliableProduct', ['filter' => 'auth_user']);
+			$routes->group('search', function($routes){
+				$routes->get('id', 'Produto::searchProductId', ['filter' => 'auth_user']);
+				$routes->get('barcode', 'Produto::searchProductCodBarra', ['filter' => 'auth_user']);
+			});
+			
+		});
+	
+		$routes->group('store', function($routes){
+			$routes->get('list', 'Estoque::index', ['filter' => 'auth_user']);
+			$routes->get('find', 'Estoque::searchStore', ['filter' => 'auth_user']);
+			$routes->post('new', 'Estoque::newStore', ['filter' => 'auth_user']);
+			$routes->group('history', function($routes){
+				$routes->get('list', 'Estoque::listStoreHistory', ['filter' => 'auth_user']);
+			});
+			$routes->put('output', 'Estoque::outputProduct', ['filter' => 'auth_user']);
+			$routes->put('input', 'Estoque::inputProduct', ['filter' => 'auth_user']);
+			$routes->get('minimum', 'Estoque::listMinimumStock', ['filter' => 'auth_user']);
+		});
+	
+		$routes->group('nf', function($routes){
+			$routes->get('list', 'EntradaNotaFiscal::index', ['filter' => 'auth_user']);
+			$routes->post('new', 'EntradaNotaFiscal::newNf', ['filter' => 'auth_user']);
+			$routes->get('find', 'EntradaNotaFiscal::viewInputDetail', ['filter' => 'auth_user']);
+		});
+	
+		$routes->group('sale', function($routes){
+			$routes->get('list', 'Venda::index');
+			$routes->get('find', 'Venda::findDetailSale');
+			$routes->post('new', 'Venda::newSale');
+			$routes->group('view', function($routes){
+				$routes->get('today', 'Venda::totalSaleToday');
+			});
+			$routes->group('spun', function($routes){
+				$routes->put('pay', 'Venda::payPayments');
+				$routes->get('list', 'Venda::listSaleSpun');
+			});
+		});
+	
+		$routes->group('cash', function($routes){
+			$routes->get('list', 'Financeiro::index', ['filter' => 'auth_user']);
+			$routes->post('open', 'Financeiro::open', ['filter' => 'auth_user']);
+			$routes->put('resume', 'Financeiro::resume', ['filter' => 'auth_user']);
+			$routes->put('suspend', 'Financeiro::suspend', ['filter' => 'auth_user']);
+			$routes->get('detail', 'Financeiro::detailCash', ['filter' => 'auth_user']);
+			$routes->group('view', function($routes){
+				$routes->get('status', 'Financeiro::statusCaixa', ['filter' => 'auth_user']);
+			});
+			$routes->group('history', function($routes){
+				$routes->post('input', 'Financeiro::inputCash', ['filter' => 'auth_user']);
+				$routes->post('output', 'Financeiro::outputCash', ['filter' => 'auth_user']);
+				$routes->get('view', 'Financeiro::historicCashHandling', ['filter' => 'auth_user']);
+			});		
+		});
+	
+		$routes->group('client', function($routes){
+			$routes->get('list', 'Cliente::listClient');
+			$routes->post('new', 'Cliente::newClient');
+		});
+
+		$routes->group('company', function($routes){
+			$routes->post('new', 'Empresa::newCompany');
+		});
+
+		$routes->group('users', function($routes){
+			$routes->group('employee', function($routes){
+				$routes->get('list', 'Funcionario::listEmployee', ['filter' => 'auth_user']);
+				$routes->get('get', 'Funcionario::getEmployee', ['filter' => 'auth_user']);
+				$routes->post('new', 'Funcionario::newEmployee', ['filter' => 'auth_user']);
+				$routes->put('edit', 'Funcionario::editEmployee', ['filter' => 'auth_user']);
+				$routes->patch('edit_pass', 'Funcionario::editPasswordEmployee', ['filter' => 'auth_user']);
+				$routes->patch('enable', 'Funcionario::enableEmployee', ['filter' => 'auth_user']);
+				$routes->patch('disable', 'Funcionario::disableEmployee', ['filter' => 'auth_user']);
+			});
+			$routes->group('clients', function($routes){
+				$routes->get('list', 'Usuario::listClients');
+				$routes->post('new', 'Usuario::newClient');
+				$routes->get('user_email', 'Usuario::getUserEmail');
+				$routes->patch('edit_pass', 'Usuario::editPasswordClient');
+				$routes->patch('edit_person', 'Usuario::editPersonalData');
+			});
+		});
+
+		$routes->group('auth', function($routes){
+			$routes->group('employee', function($routes){
+				$routes->get('login', "Autenticacao::loginEmployee");
+				$routes->post('logout', "Autenticacao::logoutEmployee", ['filter' => 'auth_user']);
+				$routes->get('authorization', "Autenticacao::validConnectionToken", ['filter' => 'auth_user']);
+			});
+			$routes->group('client', function($routes){
+				$routes->get('login', "Autenticacao::loginClient");
+				$routes->post('logout', "Autenticacao::logoutClient");
+			});
+		});
+	});
+
+	$routes->group('v2', ['namespace' => 'App\Api\v2'], function($routes){
+		$routes->group('product', function($routes){
+			$routes->get('list', 'Produto::getProducts');
+		});
+
+		$routes->group('categories', function($routes){
+			$routes->get('list', 'Categoria::getCategories');
+		});
+	});
+
+	$routes->group('config', ['namespace' => 'App\Controllers'], function($routes){
+		$routes->group('user', function($routes){
+			$routes->post('first', 'UsersController::newEmployee');
+		});
+
+		$routes->cli('productSite/(:num)', 'ProductController::importProduct/$1');
+		
+	});
+});
+
+/*
+ * --------------------------------------------------------------------
+ * Additional Routing
+ * --------------------------------------------------------------------
+ *
+ * There will often be times that you need additional routing and you
+ * need it to be able to override any defaults in this file. Environment
+ * based routes is one such time. require() additional route files here
+ * to make that happen.
+ *
+ * You will have access to the $routes object within that file without
+ * needing to reload it.
+ */
+if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php'))
+{
+	require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
+}
