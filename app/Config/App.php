@@ -174,7 +174,7 @@ class App extends BaseConfig
 	 *
 	 * @var integer
 	 */
-	public $sessionExpiration = 7200;
+	public $sessionExpiration = 518399;
 
 	/**
 	 * --------------------------------------------------------------------------
@@ -218,7 +218,7 @@ class App extends BaseConfig
 	 *
 	 * @var integer
 	 */
-	public $sessionTimeToUpdate = 300;
+	public $sessionTimeToUpdate = 7200;
 
 	/**
 	 * --------------------------------------------------------------------------

@@ -32,7 +32,7 @@ class Database extends Config
 	 */
 	public $production = [
 		'DSN'      => '',
-		'hostname' => 'localhost',
+		'hostname' => 'sql448.main-hosting.eu',
 		'username' => 'u131856334_gcommerceV2',
 		'password' => '8oJ$>JMZ0',
 		'database' => 'u131856334_gcom_v2',
