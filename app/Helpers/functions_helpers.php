@@ -94,8 +94,7 @@ if (!function_exists('validateCPF')) :
         }
 
         // Elimina possivel mascara
-        $cpf = cleanDoc($cpf);
-
+        $cpf = somenteNumeros($cpf);
         // Verifica se o numero de digitos informados é igual a 11
         if (strlen($cpf) != 11) {
             return false;
@@ -124,12 +123,10 @@ if (!function_exists('validateCPF')) :
             for ($t = 9; $t < 11; $t++) {
 
                 for ($d = 0, $c = 0; $c < $t; $c++) {
-                    $d += $cpf{
-                        $c} * (($t + 1) - $c);
+                    $d += $cpf[$c] * (($t + 1) - $c);
                 }
                 $d = ((10 * $d) % 11) % 10;
-                if ($cpf{
-                    $c} != $d) {
+                if ($cpf[$c] != $d) {
                     return false;
                 }
             }

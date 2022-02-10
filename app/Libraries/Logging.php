@@ -4,7 +4,7 @@ namespace App\Libraries;
 
 class Logging
 {
-	private $log_directory = "../app/Logs/";
+	private $log_directory = "../writable/logs/";
 
 	/** Gera o log e monta as pastas com os arquivos logs
 	 * ANO/ANO-MES/DIA-01.log

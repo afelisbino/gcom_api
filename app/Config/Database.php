@@ -23,7 +23,7 @@ class Database extends Config
 	 *
 	 * @var string
 	 */
-	public $defaultGroup = 'production';
+	public $defaultGroup = 'default';
 
 	/**
 	 * The default database connection.
@@ -36,6 +36,26 @@ class Database extends Config
 		'username' => 'u131856334_gcommerceV2',
 		'password' => '8oJ$>JMZ0',
 		'database' => 'u131856334_gcom_v2',
+		'DBDriver' => 'MySQLi',
+		'DBPrefix' => '',
+		'pConnect' => false,
+		'DBDebug'  => (ENVIRONMENT !== 'production'),
+		'charset'  => 'utf8',
+		'DBCollat' => 'utf8_general_ci',
+		'swapPre'  => '',
+		'encrypt'  => false,
+		'compress' => false,
+		'strictOn' => false,
+		'failover' => [],
+		'port'     => 3306,
+	];
+
+	public $gcomv1 = [
+		'DSN'      => '',
+		'hostname' => 'sql448.main-hosting.eu',
+		'username' => 'u131856334_gcommecev12021',
+		'password' => 'p92Q$0L[4r',
+		'database' => 'u131856334_gcom_v1',
 		'DBDriver' => 'MySQLi',
 		'DBPrefix' => '',
 		'pConnect' => false,
@@ -89,17 +109,17 @@ class Database extends Config
 		'failover' => [],
 		'port'     => 3306,
 	];
-	
-	public $dev = [
+
+	public $default = [
 		'DSN'      => '',
-		'hostname' => 'mysqlgcomv2',
-		'username' => 'root',
-		'password' => 'passw0rd',
-		'database' => 'gcom',
-		'DBDriver' => 'MySQLi',
+		'hostname' => '',
+		'username' => '',
+		'password' => '',
+		'database' => '',
+		'DBDriver' => '',
 		'DBPrefix' => '',
 		'pConnect' => false,
-		'DBDebug'  => (ENVIRONMENT !== 'development'),
+		'DBDebug'  => (ENVIRONMENT !== 'production'),
 		'charset'  => 'utf8',
 		'DBCollat' => 'utf8_general_ci',
 		'swapPre'  => '',
@@ -144,8 +164,7 @@ class Database extends Config
 		// Ensure that we always set the database group to 'tests' if
 		// we are currently running an automated test suite, so that
 		// we don't overwrite live data on accident.
-		if (ENVIRONMENT === 'testing')
-		{
+		if (ENVIRONMENT === 'testing') {
 			$this->defaultGroup = 'tests';
 		}
 	}

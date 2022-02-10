@@ -7,8 +7,7 @@ $routes = Services::routes();
 
 // Load the system's routing file first, so that the app and ENVIRONMENT
 // can override as needed.
-if (file_exists(SYSTEMPATH . 'Config/Routes.php'))
-{
+if (file_exists(SYSTEMPATH . 'Config/Routes.php')) {
 	require SYSTEMPATH . 'Config/Routes.php';
 }
 
@@ -38,9 +37,9 @@ $routes->setAutoRoute(false);
 // route since we don't have to scan directories.
 $routes->get('/', 'Home::index');
 
-$routes->group('api', function($routes){
-	$routes->group('v1', ['namespace' => 'App\Api\v1'], function($routes){
-		$routes->group('category', function($routes){
+$routes->group('api', function ($routes) {
+	$routes->group('v1', ['namespace' => 'App\Api\v1'], function ($routes) {
+		$routes->group('category', function ($routes) {
 			$routes->post('new', 'Categoria::newCategory', ['filter' => 'auth_user']);
 			$routes->get('list', 'Categoria::index', ['filter' => 'auth_user']);
 			$routes->delete('delete', 'Categoria::deleteCategory', ['filter' => 'auth_user']);
@@ -48,8 +47,8 @@ $routes->group('api', function($routes){
 			$routes->get('find', 'Categoria::searchCategory', ['filter' => 'auth_user']);
 			$routes->get('list_all', 'Categoria::listCategory', ['filter' => 'auth_user']);
 		});
-	
-		$routes->group('provider', function($routes){
+
+		$routes->group('provider', function ($routes) {
 			$routes->post('new', 'Fornecedor::newProvider', ['filter' => 'auth_user']);
 			$routes->get('list', 'Fornecedor::index', ['filter' => 'auth_user']);
 			$routes->delete('delete', 'Fornecedor::deleteProvider', ['filter' => 'auth_user']);
@@ -57,8 +56,8 @@ $routes->group('api', function($routes){
 			$routes->get('find', 'Fornecedor::searchProvider', ['filter' => 'auth_user']);
 			$routes->get('list_all', 'Fornecedor::listProvider', ['filter' => 'auth_user']);
 		});
-	
-		$routes->group('product', function($routes){
+
+		$routes->group('product', function ($routes) {
 			$routes->post('new', 'Produto::newProduct', ['filter' => 'auth_user']);
 			$routes->get('list', 'Produto::index', ['filter' => 'auth_user']);
 			$routes->get('list_disabled', 'Produto::listDisabledProduct', ['filter' => 'auth_user']);
@@ -67,71 +66,61 @@ $routes->group('api', function($routes){
 			$routes->delete('delete', 'Produto::deleteProduct', ['filter' => 'auth_user']);
 			$routes->patch('pause', 'Produto::pauseProduct', ['filter' => 'auth_user']);
 			$routes->patch('avaliable', 'Produto::avaliableProduct', ['filter' => 'auth_user']);
-			$routes->group('search', function($routes){
+			$routes->group('search', function ($routes) {
 				$routes->get('id', 'Produto::searchProductId', ['filter' => 'auth_user']);
 				$routes->get('barcode', 'Produto::searchProductCodBarra', ['filter' => 'auth_user']);
 			});
-			
 		});
-	
-		$routes->group('store', function($routes){
+
+		$routes->group('store', function ($routes) {
 			$routes->get('list', 'Estoque::index', ['filter' => 'auth_user']);
 			$routes->get('find', 'Estoque::searchStore', ['filter' => 'auth_user']);
 			$routes->post('new', 'Estoque::newStore', ['filter' => 'auth_user']);
-			$routes->group('history', function($routes){
+			$routes->group('history', function ($routes) {
 				$routes->get('list', 'Estoque::listStoreHistory', ['filter' => 'auth_user']);
 			});
 			$routes->put('output', 'Estoque::outputProduct', ['filter' => 'auth_user']);
 			$routes->put('input', 'Estoque::inputProduct', ['filter' => 'auth_user']);
 			$routes->get('minimum', 'Estoque::listMinimumStock', ['filter' => 'auth_user']);
 		});
-	
-		$routes->group('nf', function($routes){
-			$routes->get('list', 'EntradaNotaFiscal::index', ['filter' => 'auth_user']);
-			$routes->post('new', 'EntradaNotaFiscal::newNf', ['filter' => 'auth_user']);
-			$routes->get('find', 'EntradaNotaFiscal::viewInputDetail', ['filter' => 'auth_user']);
-		});
-	
-		$routes->group('sale', function($routes){
-			$routes->get('list', 'Venda::index');
-			$routes->get('find', 'Venda::findDetailSale');
-			$routes->post('new', 'Venda::newSale');
-			$routes->group('view', function($routes){
-				$routes->get('today', 'Venda::totalSaleToday');
-			});
-			$routes->group('spun', function($routes){
-				$routes->put('pay', 'Venda::payPayments');
-				$routes->get('list', 'Venda::listSaleSpun');
+
+		$routes->group('sale', function ($routes) {
+			$routes->get('list', 'Venda::index', ['filter' => 'auth_user']);
+			$routes->get('find', 'Venda::findDetailSale', ['filter' => 'auth_user']);
+			$routes->post('new', 'Venda::newSale', ['filter' => 'auth_user']);
+			$routes->delete('delete', 'Venda::deleteSale', ['filter' => 'auth_user']);
+			$routes->group('view', function ($routes) {
+				$routes->get('today', 'Venda::totalSaleToday', ['filter' => 'auth_user']);
 			});
 		});
-	
-		$routes->group('cash', function($routes){
+
+		$routes->group('cash', function ($routes) {
 			$routes->get('list', 'Financeiro::index', ['filter' => 'auth_user']);
 			$routes->post('open', 'Financeiro::open', ['filter' => 'auth_user']);
 			$routes->put('resume', 'Financeiro::resume', ['filter' => 'auth_user']);
 			$routes->put('suspend', 'Financeiro::suspend', ['filter' => 'auth_user']);
 			$routes->get('detail', 'Financeiro::detailCash', ['filter' => 'auth_user']);
-			$routes->group('view', function($routes){
+			$routes->group('view', function ($routes) {
 				$routes->get('status', 'Financeiro::statusCaixa', ['filter' => 'auth_user']);
 			});
-			$routes->group('history', function($routes){
+			$routes->group('history', function ($routes) {
 				$routes->post('input', 'Financeiro::inputCash', ['filter' => 'auth_user']);
 				$routes->post('output', 'Financeiro::outputCash', ['filter' => 'auth_user']);
 				$routes->get('view', 'Financeiro::historicCashHandling', ['filter' => 'auth_user']);
-			});		
+			});
 		});
-	
-		$routes->group('client', function($routes){
+
+		$routes->group('client', function ($routes) {
 			$routes->get('list', 'Cliente::listClient');
 			$routes->post('new', 'Cliente::newClient');
 		});
 
-		$routes->group('company', function($routes){
+		$routes->group('company', function ($routes) {
 			$routes->post('new', 'Empresa::newCompany');
 		});
 
-		$routes->group('users', function($routes){
-			$routes->group('employee', function($routes){
+		$routes->group('users', function ($routes) {
+			$routes->group('employee', function ($routes) {
 				$routes->get('list', 'Funcionario::listEmployee', ['filter' => 'auth_user']);
 				$routes->get('get', 'Funcionario::getEmployee', ['filter' => 'auth_user']);
 				$routes->post('new', 'Funcionario::newEmployee', ['filter' => 'auth_user']);
@@ -140,7 +129,7 @@ $routes->group('api', function($routes){
 				$routes->patch('enable', 'Funcionario::enableEmployee', ['filter' => 'auth_user']);
 				$routes->patch('disable', 'Funcionario::disableEmployee', ['filter' => 'auth_user']);
 			});
-			$routes->group('clients', function($routes){
+			$routes->group('clients', function ($routes) {
 				$routes->get('list', 'Usuario::listClients');
 				$routes->post('new', 'Usuario::newClient');
 				$routes->get('user_email', 'Usuario::getUserEmail');
@@ -149,36 +138,84 @@ $routes->group('api', function($routes){
 			});
 		});
 
-		$routes->group('auth', function($routes){
-			$routes->group('employee', function($routes){
+		$routes->group('auth', function ($routes) {
+			$routes->group('employee', function ($routes) {
 				$routes->get('login', "Autenticacao::loginEmployee");
 				$routes->post('logout', "Autenticacao::logoutEmployee", ['filter' => 'auth_user']);
 				$routes->get('authorization', "Autenticacao::validConnectionToken", ['filter' => 'auth_user']);
 			});
-			$routes->group('client', function($routes){
+			$routes->group('client', function ($routes) {
 				$routes->get('login', "Autenticacao::loginClient");
 				$routes->post('logout', "Autenticacao::logoutClient");
 			});
 		});
+
+		$routes->group('system', function ($routes) {
+			$routes->cli('add/(:segment)/(:segment)', "Sistema::addSystem/$1/$2");
+		});
 	});
 
-	$routes->group('v2', ['namespace' => 'App\Api\v2'], function($routes){
-		$routes->group('product', function($routes){
+	$routes->group('v2', ['namespace' => 'App\Api\v2'], function ($routes) {
+		$routes->group('product', function ($routes) {
 			$routes->get('list', 'Produto::getProducts');
 		});
 
-		$routes->group('categories', function($routes){
+		$routes->group('categories', function ($routes) {
 			$routes->get('list', 'Categoria::getCategories');
+		});
+
+		$routes->group('sale', function ($routes) {
+			$routes->group('bag', function ($routes) {
+				$routes->get('list', "Sacola::index", ['filter' => 'auth_system']);
+				$routes->post('add', "Sacola::addItem", ['filter' => 'auth_system']);
+				$routes->delete('remove', "Sacola::removeItem", ['filter' => 'auth_system']);
+				$routes->put('alter', "Sacola::changeQuantity", ['filter' => 'auth_system']);
+				$routes->get('total', "Sacola::getTotalVenda", ['filter' => 'auth_system']);
+			});
+
+			$routes->post('init', "Venda::startSale", ['filter' => 'auth_system']);
+			$routes->put('finish', "Venda::finishSale", ['filter' => 'auth_system']);
+			$routes->get('find', "Venda::findDetailSale", ['filter' => 'auth_system']);
+
+			$routes->group('spun', function ($routes) {
+				$routes->put('pay', 'Venda::payPayments', ['filter' => 'auth_system']);
+				$routes->get('list', 'Venda::listSaleSpun', ['filter' => 'auth_system']);
+			});
+		});
+
+		$routes->group('cash', function ($routes) {
+			$routes->get('list', 'Financeiro::index', ['filter' => 'auth_system']);
+			$routes->post('open', 'Financeiro::open', ['filter' => 'auth_system']);
+			$routes->put('resume', 'Financeiro::resume', ['filter' => 'auth_system']);
+			$routes->put('suspend', 'Financeiro::suspend', ['filter' => 'auth_system']);
+			$routes->put('close', 'Financeiro::close', ['filter' => 'auth_system']);
+			$routes->get('detail', 'Financeiro::detailCash', ['filter' => 'auth_system']);
+			$routes->group('view', function ($routes) {
+				$routes->get('status', 'Financeiro::statusCaixa', ['filter' => 'auth_system']);
+			});
+			$routes->group('history', function ($routes) {
+				$routes->post('input', 'Financeiro::inputCash', ['filter' => 'auth_system']);
+				$routes->post('output', 'Financeiro::outputCash', ['filter' => 'auth_system']);
+				$routes->get('view', 'Financeiro::historicCashHandling', ['filter' => 'auth_system']);
+			});
+		});
+
+		$routes->group('store', function ($routes) {
+			$routes->get('minimum', 'Estoque::listMinimumStock', ['filter' => 'auth_system']);
+			$routes->get('all', 'Estoque::listAllProduct', ['filter' => 'auth_system']);
+
+			$routes->group('search', function ($routes) {
+				$routes->get('barcode', 'Estoque::searchProductCodBarra', ['filter' => 'auth_user']);
+			});
 		});
 	});
 
-	$routes->group('config', ['namespace' => 'App\Controllers'], function($routes){
-		$routes->group('user', function($routes){
+	$routes->group('config', ['namespace' => 'App\Controllers'], function ($routes) {
+		$routes->group('user', function ($routes) {
 			$routes->post('first', 'UsersController::newEmployee');
 		});
 
 		$routes->cli('productSite/(:num)', 'ProductController::importProduct/$1');
-		
 	});
 });
 
@@ -195,7 +232,6 @@ $routes->group('api', function($routes){
  * You will have access to the $routes object within that file without
  * needing to reload it.
  */
-if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php'))
-{
+if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
 	require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
 }

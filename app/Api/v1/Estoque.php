@@ -173,12 +173,17 @@ class Estoque extends ResourceController{
 
         $dados = $this->request->getGet();
 
-        if(isset($dados['hsp_tipo']) && $dados['hsp_tipo'] !== 'todos'){
-            $ret = $this->historico_saida_produto->findHistory(['hsp_tipo' => $dados['hsp_tipo'], 'produto.emp_id' => $this->emp_id]);
+        $where['produto.emp_id'] = $this->emp_id;
+
+        if(!empty($dados['cat_id'])){
+            $where['produto.cat_id'] = $dados['cat_id'];
         }
-        else{
-            $ret = $this->historico_saida_produto->findHistory(['produto.emp_id' => $this->emp_id]);
+        
+        if(!empty($dados['frn_id'])){
+            $where['produto.frn_id'] = $dados['frn_id'];
         }
+        
+        $ret = $this->historico_saida_produto->findHistory($where);
 
         $resp = array(
             'data' => array(),
@@ -188,20 +193,18 @@ class Estoque extends ResourceController{
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
-                
-                $resp['data'][$l][] = getDataBR($obj['hsp_data']);
-                $resp['data'][$l][] = ucfirst($obj['pro_nome']);
-                $resp['data'][$l][] = $obj['hsp_msg'];
-                $resp['data'][$l][] = $obj['hsp_qtd_antigo'];
-                $resp['data'][$l][] = $obj['hsp_qtd_registro'];
-                $resp['data'][$l][] = $obj['hsp_qtd_atual'];
-                $resp['data'][$l][] = ucfirst($obj['hsp_origem_registro']);
-                $resp['data'][$l][] = ucfirst($obj['hsp_tipo']);
-    
-                $l++;
-            }   
+        foreach($ret as $obj){
+            
+            $resp['data'][$l][] = getDataBR($obj['hsp_data']);
+            $resp['data'][$l][] = ucfirst($obj['pro_nome']);
+            $resp['data'][$l][] = $obj['hsp_msg'];
+            $resp['data'][$l][] = $obj['hsp_qtd_antigo'];
+            $resp['data'][$l][] = $obj['hsp_qtd_registro'];
+            $resp['data'][$l][] = $obj['hsp_qtd_atual'];
+            $resp['data'][$l][] = ucfirst($obj['hsp_origem_registro']);
+            $resp['data'][$l][] = ucfirst($obj['hsp_tipo']);
+
+            $l++;
         }
 
         return $this->respond($resp, 200, "Sucesso");

@@ -26,12 +26,12 @@ class Saidaproduto extends Migration
 			],
 			'pro_id' => [
 				'type' => 'int',
-				'null' => false,
+				'null' => true,
 			]
 		]);
 
 		$this->forge->addPrimaryKey('spr_id');
-		$this->forge->addForeignKey('pro_id', 'produto', 'pro_id', 'NO ACTION', 'NO ACTION');
+		$this->forge->addForeignKey('pro_id', 'produto', 'pro_id', 'SET NULL', 'SET NULL');
 		
 		$this->forge->createTable('saida_produto', true, ['ENGINE' => 'InnoDB']);
 	}

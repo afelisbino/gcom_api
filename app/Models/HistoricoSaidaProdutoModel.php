@@ -26,6 +26,10 @@ class HistoricoSaidaProdutoModel extends Model{
     }
 
     public function findHistory($where = array()){
-        return $this->join('estoque', 'estoque.est_id = historico_saida_produto.est_id')->join('produto', 'produto.pro_id = estoque.pro_id')->where($where)->get()->getResultArray();
+        $this->join('estoque', 'estoque.est_id = historico_saida_produto.est_id', 'left');
+        $this->join('produto', 'produto.pro_id = estoque.pro_id', 'left');
+        $this->where($where);
+        
+        return $this->get()->getResultArray();
     }
 }

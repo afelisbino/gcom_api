@@ -85,12 +85,15 @@ class Fornecedor extends ResourceController
         $dados = $this->request->getPost();
 
         if(!isset($dados['frn_nome']) || empty($dados['frn_nome'])){
-            return $this->respond(['msg' => 'Informar o nome do fornecedor', 'status' => false], 200, "Não encontrado");
+            return $this->respond(['msg' => 'Informar o nome do fornecedor', 'status' => false], 500, "Não encontrado");
         }
         else{
             if(!empty($dados['frn_doc'])){
-                if(!validaCnpj(cleanDoc($dados['frn_doc']))){
-                    return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 200, "Doc invalido");
+                if(strlen(cleanDoc($dados['frn_doc'])) > 11 && !validaCnpj(cleanDoc($dados['frn_doc']))){
+                    return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 500, "Doc invalido");
+                }
+                else if(!validateCPF(cleanDoc($dados['frn_doc']))){
+                    return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 500, "Doc invalido");
                 }
             }
 

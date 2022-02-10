@@ -15,40 +15,52 @@ class RegistroVendaModel extends Model
         'rgv_forma_pag',
         'rgv_status',
         'rgv_fiado',
-        'cli_id',
+        'rgv_codigo',
+        'pes_id',
         'cxa_id'
     ];
 
     public function getTotalSalesValue($where){
-        $this->select("sum(rgv_vlr_total) as total_venda, count(rgv_id) as qtd_venda");
+        $this->selectSum('rgv_vlr_total', 'total_venda');
+        $this->selectCount('rgv_id', 'qtd_venda');
         $this->where($where);
         return $this->get()->getRow();
     }
 
-    public function getAllSale($data_inicial = null, $data_final = null){
+    public function getAllSale($emp_id, $data_inicial = null, $data_final = null){
        
+        $this->join('caixa', 'registro_venda.cxa_id = caixa.cxa_id', 'left');
+
         if(!empty($data_inicial) || !empty($data_final)){
             $this->where("date_format(rgv_data, '%Y-%m-%d') between '".$data_inicial."' and '".$data_final."'");
         }
+        else{
+            $this->where("date_format(rgv_data, '%Y-%m-%d')", date('Y-m-d'));
+        }
+
+        $this->where('caixa.emp_id', $emp_id);
+        $this->where('rgv_status', 'finalizado');
         
         return $this->get()->getResultArray();
     }
 
-    public function getAllSpunOpen(){
-        $this->join('cliente', 'cliente.cli_id = registro_venda.cli_id', 'left');
+    public function getAllSpunOpen($emp_id){
+        $this->join('pessoa', 'pessoa.pes_id = registro_venda.pes_id', 'left');
+        $this->join('caixa', 'registro_venda.cxa_id = caixa.cxa_id', 'left');
         $this->where('rgv_fiado', 1);
         $this->where('rgv_status', 'aberto');
-        $this->orderBy('cliente.cli_id', 'asc');
+        $this->where('caixa.emp_id', $emp_id);
+        $this->orderBy('pessoa.pes_id', 'asc');
 
         return $this->get()->getResultArray();
     }
 
-    public function getTotalSaleClient($cli_id){
-        $this->select('sum(rgv_vlr_total) as total_compras');
-        $this->where('cli_id', $cli_id);
+    public function getTotalSaleClient($pes_id){
+        $this->selectSum('rgv_vlr_total', 'total_compras');
+        $this->where('pes_id', $pes_id);
         $this->where('rgv_fiado', 1);
         $this->where('rgv_status', 'aberto');
-        $this->groupBy('cli_id');
+        $this->groupBy('pes_id');
 
         return $this->get()->getRow();
     }
