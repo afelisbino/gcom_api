@@ -82,10 +82,7 @@ class Autenticacao extends ResourceController{
             return $this->respond(['status' => false, 'msg' => 'Senha inválida'], 400, 'Error');
         }
 
-        $user = $dados['fun_usuario'];
-        $password = $dados['fun_senha'];
-
-        $isValidUser = $this->funcionario->loginUser($user, $password);
+        $isValidUser = $this->funcionario->loginUser($dados['fun_usuario'], $dados['fun_senha']);
 
         if(!empty($isValidUser)){
             if($isValidUser->fun_ativo == 1){

@@ -100,14 +100,14 @@ class Produto extends ResourceController{
         } else {
             if(!empty($foto)){
                 $name = $foto->getRandomName();
-                if (!$foto->move(APPPATH . "Assets/uploads/", $name)) {
+                if (!$foto->move(WRITEPATH . "uploads/", $name)) {
                     $this->logging->logSession('upload', 'Não foi possivel salvar arquivo: ' . $foto->getErrorString(), 'error');
                 } else {
-                    $dados['pro_foto'] = "app/Assets/uploads/" . $name;
+                    $dados['pro_foto'] = "uploads/" . $name;
                 }
             }
             else{
-                $dados['pro_foto'] = "app/Assets/produto/product.png";
+                $dados['pro_foto'] = "uploads/product.png";
             }
 
             $dados['emp_id'] = $this->emp_id;
@@ -139,10 +139,10 @@ class Produto extends ResourceController{
         } else {
             if(!empty($foto)){
                 $name = $foto->getRandomName();
-                if (!$foto->move(APPPATH . "Assets/uploads/", $name)) {
+                if (!$foto->move(WRITEPATH . "uploads/", $name)) {
                     $this->logging->logSession('upload', 'Não foi possivel salvar arquivo: ' . $foto->getErrorString(), 'error');
                 } else {
-                    $dados['pro_foto'] = "app/Assets/uploads/" . $name;
+                    $dados['pro_foto'] = "uploads/" . $name;
                 }
             }
 

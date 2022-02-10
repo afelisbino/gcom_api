@@ -92,7 +92,7 @@ class MovimentacaoCaixaModel extends Model{
     public function findHistoryCash($where = array()){
         $this->join('caixa', 'caixa.cxa_id = movimentacao_caixa.cxa_id', 'left');
         $this->where($where);
-        // $this->orderBy('hcx_id', 'desc');
+        $this->orderBy('hcx_id', 'desc');
 
         return $this->get()->getResultArray();
     }

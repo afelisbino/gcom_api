@@ -11,6 +11,7 @@ use App\Models\RegistroVendaModel;
 use App\Models\SaidaProdutoModel;
 use CodeIgniter\Config\Services;
 use CodeIgniter\RESTful\ResourceController;
+use Exception;
 
 class Venda extends ResourceController{
 
@@ -129,9 +130,11 @@ class Venda extends ResourceController{
         $insertSale['rgv_forma_pag'] = $dados->rgv_forma_pag;
         $insertSale['rgv_vlr_total'] = $dados->rgv_vlr_total;
 
+        $dados->rgv_fiado = true;
+
         if($dados->rgv_fiado == false){
             $insertSale['rgv_status'] = 'finalizado';
-            $insertSale['rgv_fiado'] = $dados->rgv_fiado;
+            $insertSale['rgv_fiado'] =false;
         }
         else{
             $insertSale['rgv_status'] = 'aberto';
@@ -174,22 +177,21 @@ class Venda extends ResourceController{
             if(!$this->item->save($insertIten)) $this->logging->logSession('venda', "Erro ao salvar itens da venda(ID {$rgv_id}) : " . $this->item->errors(), 'error');
         }
 
+
         return $this->respondCreated(['status' => true, 'msg' => 'Compra registrada com sucesso!']);
     }
 
     public function totalSaleToday(){
         $ret = $this->venda->getTotalSalesValue(["date_format(rgv_data, '%Y-%m-%d')" => date('Y-m-d')]);
 
-        if(!empty($ret)){
-            return $this->respond($ret, 200, "Sucesso");
-        }
-        else{
-            return $this->respond(['status' => false, 'msg' => 'Nenhuma venda registrada hoje'], 200, "Ok");
-        }
+        if(!empty($ret)) return $this->respond($ret, 200, "Sucesso");
+        
+        else return $this->respond(['status' => false, 'msg' => 'Nenhuma venda registrada hoje'], 200, "Ok");
+        
     }
 
     public function listSaleSpun(){
-        $ret = $this->venda->getAllSpunOpen();
+        $ret = $this->venda->getAllSpunOpen($this->emp_id);
 
         $resp = array(
             'data' => array(),

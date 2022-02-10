@@ -22,12 +22,12 @@ class Cliente extends ResourceController{
     public function newClient(){
         $dados = $this->request->getPost();
 
-        if(!empty($dados['cli_nome']) || !isset($dados['cli_nome'])){
-            if($this->cliente->save($dados)){
+        if(!empty($dados['pes_nome']) || !isset($dados['pes_nome'])){
+            if($this->pessoa->save($dados)){
                 return $this->respondCreated(['status' => true, 'msg' => 'Cliente cadastrado com sucesso!']);
             }
             else{
-                $this->logging->logSession('cliente', "Erro ao cadastrar cliente: " . $this->cliente->errors(), 'error');
+                $this->logging->logSession('cliente', "Erro ao cadastrar cliente: " . $this->pessoa->errors(), 'error');
                 return $this->respond(['status' => false, 'msg' => 'Erro ao cadastrar novo cliente'], 202, 'Ok');
             }
         }

@@ -1,5 +1,4 @@
 <?php
-
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
@@ -23,7 +22,7 @@ class App extends BaseConfig
 	 *
 	 * @var string
 	 */
-	public $baseURL = 'http://localhost/gcom/public/';
+	public $baseURL = '';
 
 	/**
 	 * --------------------------------------------------------------------------
@@ -174,7 +173,7 @@ class App extends BaseConfig
 	 *
 	 * @var integer
 	 */
-	public $sessionExpiration = 518399;
+	public $sessionExpiration = 0;
 
 	/**
 	 * --------------------------------------------------------------------------
@@ -207,7 +206,7 @@ class App extends BaseConfig
 	 *
 	 * @var boolean
 	 */
-	public $sessionMatchIP = false;
+	public $sessionMatchIP = true;
 
 	/**
 	 * --------------------------------------------------------------------------
@@ -303,7 +302,7 @@ class App extends BaseConfig
 	 * (empty string) means no SameSite attribute will be set on cookies. If
 	 * set to `None`, `$cookieSecure` must also be set.
 	 *
-       * @var string 'Lax'|'None'|'Strict'
+	 * @var string 'Lax'|'None'|'Strict'
 	 */
 	public $cookieSameSite = 'Lax';
 

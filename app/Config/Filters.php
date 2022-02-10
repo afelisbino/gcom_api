@@ -19,7 +19,8 @@ class Filters extends BaseConfig
 		'csrf'     => CSRF::class,
 		'toolbar'  => DebugToolbar::class,
 		'honeypot' => Honeypot::class,
-		'auth_user' => \App\Filters\AuthUserFilter::class
+		'auth_user' => \App\Filters\AuthUserFilter::class,
+		'auth_system' => \App\Filters\AuthAccessSysFilter::class
 	];
 
 	/**

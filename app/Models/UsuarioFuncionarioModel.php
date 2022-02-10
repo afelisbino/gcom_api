@@ -78,7 +78,7 @@ class UsuarioFuncionarioModel extends Model{
     }
 
     public function loginUser($fun_usuario, $fun_senha){
-        $this->join('uuid', 'usuario_funcionario.uuid_id = uuid.uuid_id', 'left');
+        $this->join('uuid', 'uuid.uuid_id = usuario_funcionario.uuid_id', 'left');
         $this->join('pessoa', 'pessoa.pes_id = usuario_funcionario.pes_id', 'left');
         $this->where('fun_usuario', $fun_usuario);
         $this->where('fun_senha', md5($fun_senha));

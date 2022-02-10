@@ -166,7 +166,6 @@ class Financeiro extends ResourceController
 
     public function open()
     {
-
         $statusCashRegister = $this->caixa->getCash(['emp_id' => $this->emp_id], ['ativo', 'suspenso']);
 
         if (!empty($statusCashRegister)) {

@@ -8,6 +8,7 @@ use CodeIgniter\Model;
 class ProdutoModel extends Model
 {
     private $estoque;
+    private $historico_saida_produto;
     
     protected $table      = 'produto';
     protected $primaryKey = 'pro_id';
@@ -49,7 +50,6 @@ class ProdutoModel extends Model
         
         if(empty($dados['pro_codigo'])){
             $this->where('pro_nome', $dados['pro_nome']);
-            $dados['pro_codigo'] = null;
         }
         else{
             $this->where('pro_codigo', $dados['pro_codigo']);
@@ -145,6 +145,11 @@ class ProdutoModel extends Model
             $estoque = $this->estoque->findStorage(['produto.pro_id' => $verify['pro_id']]);
 
             if(!empty($estoque)){
+
+                $this->historico_saida_produto = new HistoricoSaidaProdutoModel();
+
+                $this->historico_saida_produto->where(['est_id' => $estoque->est_id])->delete();
+
                 if($this->estoque->delete($estoque->est_id, false)){
                     if($this->delete($id, false)){
                         return array('msg' => 'Produto deletado com sucesso', 'status' => true);

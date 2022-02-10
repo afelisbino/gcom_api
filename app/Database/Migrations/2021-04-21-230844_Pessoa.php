@@ -28,9 +28,14 @@ class Pessoa extends Migration
 				'type' => 'varchar',
 				'constraint' => '100',
 				'null' => true,
-			]
+			],
+			'emp_id' => [
+				'type' => 'integer',
+				'null' => false,
+			],
 		]);
 
+		$this->forge->addForeignKey("emp_id", "empresa", "emp_id", "CASCADE", "NO ACTION");
 		$this->forge->addPrimaryKey('pes_id');
 		$this->forge->createTable('pessoa', true, ['ENGINE' => 'InnoDB']);
 	}

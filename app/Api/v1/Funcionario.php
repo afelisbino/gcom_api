@@ -81,7 +81,7 @@ class Funcionario extends ResourceController{
             return $this->respond(['status' => false, 'msg' => 'Informe seu nome'], 202, "Ok");
         }
                 
-        if(!$this->pessoa->save(['pes_nome' => $dados['pes_nome']])){
+        if(!$this->pessoa->save(['pes_nome' => $dados['pes_nome'], 'emp_id' => $this->emp_id])){
             return $this->respond(['status' => false, 'msg' =>"Houve um erro interno, entra em contato com o desenvolvedor"], 400, "Erro");
         }
 
