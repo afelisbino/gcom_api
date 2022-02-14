@@ -55,6 +55,8 @@ class ProdutoModel extends Model
             $this->where('pro_codigo', $dados['pro_codigo']);
         }
 
+        $this->where('emp_id', $dados['emp_id']);
+
         $verify = $this->get()->getRow();
 
         if(empty($verify)){

@@ -39,9 +39,9 @@ class ProductController extends ResourceController{
                 $insert['pro_codigo'] = $product['pro_codigo'];
                 $insert['pro_nome'] = ucfirst($product['pro_nome']);
                 $insert['pro_descricao'] = null;
-                $insert['pro_valor_venda'] = numeroFloat($product['pro_valor_venda']);
+                $insert['pro_valor_venda'] = $product['pro_valor_venda'];
                 $insert['pro_disponivel'] = "1";
-                $insert['pro_foto'] = null;
+                $insert['pro_foto'] = "uploads/product.png";
                 $insert['emp_id'] = $emp_id;
                 $insert['est_qtd_atual'] = (Integer) (isset($product['est_qtd_atual']) && !empty($product['est_qtd_atual'])) ? $product['est_qtd_atual'] : 0;
                 $insert['est_qtd_minimo'] = (Integer) (isset($product['est_qtd_minimo']) && !empty($product['est_qtd_minimo'])) ? $product['est_qtd_minimo'] : 0;
@@ -52,7 +52,7 @@ class ProductController extends ResourceController{
 
                 $cat = $this->categoria->where(['cat_nome' => $product['cat_nome'], 'emp_id' => $emp_id])->first();
                 
-                $insert['cat_id'] = (Integer) (!empty($cat['cat_id']) || isset($cat['cat_id'])) ? $cat['cat_id'] : 36;
+                $insert['cat_id'] = (Integer) (!empty($cat['cat_id']) || isset($cat['cat_id'])) ? $cat['cat_id'] : 71;
 
                 var_dump($this->produtos->saveProduct($insert));
             }
