@@ -93,8 +93,8 @@ class Venda extends ResourceController
         $this->saida_produto = new SaidaProdutoModel();
         $totalCompra = $this->saida_produto->getTotal($recuperaVenda['rgv_id']);
 
-        if(numeroFloat($dados['totalDesconto']) > 0){
-            $updateSale['rgv_vlr_total'] = numeroFloat($dados['totalDesconto']);
+        if($dados['totalDesconto'] > 0){
+            $updateSale['rgv_vlr_total'] = $dados['totalDesconto'];
         }
         else{
             $updateSale['rgv_vlr_total'] = $totalCompra->total;
