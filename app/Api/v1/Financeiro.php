@@ -152,7 +152,7 @@ class Financeiro extends ResourceController
             }
         }
         else{
-            $caixa = $this->caixa->getCash();
+            $caixa = $this->caixa->getCash(['emp_id' => $this->emp_id], ['ativo', 'suspenso']);
 
             $resp = $this->getTotalCash($caixa->cxa_id);
         }        
