@@ -189,7 +189,6 @@ $routes->group('api', function ($routes) {
 			$routes->put('resume', 'Financeiro::resume', ['filter' => 'auth_system']);
 			$routes->put('suspend', 'Financeiro::suspend', ['filter' => 'auth_system']);
 			$routes->put('close', 'Financeiro::close', ['filter' => 'auth_system']);
-			$routes->get('detail', 'Financeiro::detailCash', ['filter' => 'auth_system']);
 			$routes->group('view', function ($routes) {
 				$routes->get('status', 'Financeiro::statusCaixa', ['filter' => 'auth_system']);
 			});
