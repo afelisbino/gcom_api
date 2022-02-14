@@ -204,7 +204,7 @@ $routes->group('api', function ($routes) {
 			$routes->get('all', 'Estoque::listAllProduct', ['filter' => 'auth_system']);
 
 			$routes->group('search', function ($routes) {
-				$routes->get('barcode', 'Estoque::searchProductCodBarra', ['filter' => 'auth_user']);
+				$routes->get('barcode', 'Estoque::searchProductCodBarra', ['filter' => 'auth_system']);
 			});
 		});
 	});
