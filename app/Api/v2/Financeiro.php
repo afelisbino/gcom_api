@@ -2,8 +2,6 @@
 
 namespace App\Api\v2;
 
-use App\Api\v1\Sistema;
-use App\Libraries\Logging;
 use App\Models\CaixaModel;
 use App\Models\EmpresaModel;
 use App\Models\MovimentacaoCaixaModel;
