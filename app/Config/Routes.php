@@ -213,8 +213,6 @@ $routes->group('api', function ($routes) {
 		$routes->group('user', function ($routes) {
 			$routes->post('first', 'UsersController::newEmployee');
 		});
-
-		$routes->cli('productSite/(:num)', 'ProductController::importProduct/$1');
 	});
 });
 
