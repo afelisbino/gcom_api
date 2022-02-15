@@ -29,16 +29,21 @@ class RegistroVendaModel extends Model
 
     public function getAllSale($emp_id, $data_inicial = null, $data_final = null){
        
-        $this->join('caixa', 'registro_venda.cxa_id = caixa.cxa_id', 'left');
+        $this->join('caixa', 'caixa.cxa_id = registro_venda.cxa_id', 'left');
 
         if(!empty($data_inicial) || !empty($data_final)){
+            $this->join('caixa', 'caixa.cxa_id = registro_venda.cxa_id', 'left');
             $this->where("date_format(rgv_data, '%Y-%m-%d') between '".$data_inicial."' and '".$data_final."'");
+            $this->where('caixa.emp_id', $emp_id);
         }
         else{
-            $this->where("date_format(rgv_data, '%Y-%m-%d')", date('Y-m-d'));
+            $caixa = new CaixaModel();
+
+            $recuperaUltimoCaixa = $caixa->getCash(['emp_id' => $emp_id]);
+
+            $this->where('registro_venda.cxa_id', $recuperaUltimoCaixa->cxa_id);
         }
 
-        $this->where('caixa.emp_id', $emp_id);
         $this->where('rgv_status', 'finalizado');
         
         return $this->get()->getResultArray();

@@ -72,7 +72,7 @@ class Venda extends ResourceController{
                 $resp['data'][$l][] = getDataBR($obj['rgv_data']);
                 $resp['data'][$l][] = numeroMoeda($obj['rgv_vlr_total']);
                 $resp['data'][$l][] = ucfirst($obj['rgv_forma_pag']);
-                $resp['data'][$l][] = $obj['rgv_fiado'] == 1 ? "Sim" : "Não";
+                $resp['data'][$l][] = $obj['rgv_fiado'] == 1 ? "Fiado" : "Normal";
 
                 $l++;
             }
