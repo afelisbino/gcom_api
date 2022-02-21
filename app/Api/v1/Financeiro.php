@@ -141,9 +141,6 @@ class Financeiro extends ResourceController
                 
                 $valores = $this->getTotalCash($obj['cxa_id']);
 
-                // var_dump($valores);
-                // die;
-
                 $resp['total'] += $valores['total'];
                 $resp['total_venda'] += $valores['total_venda'];
                 $resp['total_entrada'] += $valores['total_entrada'];

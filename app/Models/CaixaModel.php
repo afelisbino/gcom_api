@@ -26,7 +26,7 @@ class CaixaModel extends Model{
             $this->where($where);
         }
         
-        $this->orderBy('cxa_id', 'DESC');
+        $this->orderBy('cxa_data_Abertura', 'DESC');
         $this->limit(1);
 
         return $this->get()->getRow();
