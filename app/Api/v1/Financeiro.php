@@ -63,7 +63,7 @@ class Financeiro extends ResourceController
         $dados = $this->request->getGet();
 
         if (!empty($dados['cxa_data_inicio']) || !empty($dados['cxa_data_fim'])) {
-            $ret = $this->caixa->getAllCash(['emp_id' => $this->emp_id, 'cxa_data_abertura between ' => "'" . $dados['cxa_data_inicio'] . "' and '" . $dados['cxa_data_fim'] . "'"]);
+            $ret = $this->caixa->getAllCash(['emp_id' => $this->emp_id, "date_format(cxa_data_abertura, '%Y-%m-%d') between " => "'" . $dados['cxa_data_inicio'] . "' and '" . $dados['cxa_data_fim'] . "'"]);
         } else {
             $ret = $this->caixa->getAllCash(['emp_id' => $this->emp_id]);
         }
@@ -102,9 +102,9 @@ class Financeiro extends ResourceController
 
         $dados = $this->request->getGet();
 
-        $ret = $this->historico_caixa->findHistoryCash([
-            'caixa.emp_id' => $this->emp_id
-        ]);
+        $where['caixa.emp_id'] = $this->emp_id;
+
+        $ret = $this->historico_caixa->findHistoryCash($where, $dados['cxa_data_inicio'], $dados['cxa_data_fim']);
 
         $resp = array(
             'data' => array(),
@@ -132,36 +132,33 @@ class Financeiro extends ResourceController
     {
         $dados = $this->request->getGet();
 
-        if(!empty($dados['cxa_data_inicio']) && !empty($dados['cxa_data_fim'])){
-            $caixa = $this->caixa->where([
-                'emp_id' => $this->emp_id,
-                "date_format(cxa_data_abertura, '%Y-%m-%d')" => empty($dados['cxa_data_inicio']) ? date('Y-m-d') : $dados['cxa_data_inicio'], 
-                "date_format(cxa_data_abertura, '%Y-%m-%d')" => empty($dados['cxa_data_fim']) ? date('Y-m-d') : $dados['cxa_data_fim']
-            ])->findAll();
+        if(!empty($dados['cxa_data_inicio']) || !empty($dados['cxa_data_fim'])){
+            $caixa = $this->caixa->getAllCash($this->emp_id, $dados['cxa_data_inicio'], $dados['cxa_data_fim']);
 
-            $resp = [];
+            $resp = array('total' => 0, 'total_venda' => 0, 'total_entrada' => 0, 'total_saida' => 0);
 
             foreach($caixa as $obj){
                 
-                $valores = $this->getTotalCash($obj->cxa_id);
+                $valores = $this->getTotalCash($obj['cxa_id']);
+
+                // var_dump($valores);
+                // die;
 
                 $resp['total'] += $valores['total'];
                 $resp['total_venda'] += $valores['total_venda'];
                 $resp['total_entrada'] += $valores['total_entrada'];
                 $resp['total_saida'] += $valores['total_saida'];
             }
+
+            return $this->respond($resp, 200, 'Sucesso');
         }
         else{
             $caixa = $this->caixa->getCash(['emp_id' => $this->emp_id]);
 
             $resp = $this->getTotalCash($caixa->cxa_id);
-        }        
 
-        if (!empty($resp)) {
             return $this->respond($resp, 200, 'Sucesso');
-        } else {
-            return $this->respond(['status' => false, 'msg' => 'Caixa se encontra fechado!']);
-        }
+        }        
     }
 
     public function open()

@@ -213,6 +213,8 @@ $routes->group('api', function ($routes) {
 		$routes->group('user', function ($routes) {
 			$routes->post('first', 'UsersController::newEmployee');
 		});
+
+		$routes->cli('migration', 'MigrationDataController::importCaixa');
 	});
 });
 
