@@ -89,10 +89,18 @@ class MovimentacaoCaixaModel extends Model{
         return $this->get()->getRow();
     }
 
-    public function findHistoryCash($where = array()){
+    public function findHistoryCash($where = array(), $inicio = null, $fim = null){
         $this->join('caixa', 'caixa.cxa_id = movimentacao_caixa.cxa_id', 'left');
+
+        if(empty($inicio) || empty($fim)){
+            $this->where("date_format(hcx_data, '%Y-%m-%d')", date('Y-m-d'));
+        }
+        else{
+            $this->where("date_format(hcx_data, '%Y-%m-%d') between '{$inicio}' and '{$fim}'");
+        }
+        
         $this->where($where);
-        $this->orderBy('hcx_id', 'desc');
+        $this->orderBy("movimentacao_caixa.hcx_data", 'DESC');
 
         return $this->get()->getResultArray();
     }

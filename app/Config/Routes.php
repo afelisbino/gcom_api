@@ -214,7 +214,7 @@ $routes->group('api', function ($routes) {
 			$routes->post('first', 'UsersController::newEmployee');
 		});
 
-		$routes->cli('productSite/(:num)', 'ProductController::importProduct/$1');
+		$routes->cli('migration', 'MigrationDataController::importCaixa');
 	});
 });
 

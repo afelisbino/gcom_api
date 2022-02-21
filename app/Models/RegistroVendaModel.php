@@ -29,8 +29,6 @@ class RegistroVendaModel extends Model
 
     public function getAllSale($emp_id, $data_inicial = null, $data_final = null){
        
-        $this->join('caixa', 'caixa.cxa_id = registro_venda.cxa_id', 'left');
-
         if(!empty($data_inicial) || !empty($data_final)){
             $this->join('caixa', 'caixa.cxa_id = registro_venda.cxa_id', 'left');
             $this->where("date_format(rgv_data, '%Y-%m-%d') between '".$data_inicial."' and '".$data_final."'");
@@ -45,6 +43,7 @@ class RegistroVendaModel extends Model
         }
 
         $this->where('rgv_status', 'finalizado');
+        $this->orderBy('rgv_data', "DESC");
         
         return $this->get()->getResultArray();
     }
