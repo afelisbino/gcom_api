@@ -5,7 +5,8 @@ namespace App\Models;
 use App\Libraries\Logging;
 use CodeIgniter\Model;
 
-class CategoriaModel extends Model{
+class CategoriaModel extends Model
+{
 
     protected $table      = 'categoria';
     protected $primaryKey = 'cat_id';
@@ -16,57 +17,54 @@ class CategoriaModel extends Model{
     ];
 
 
-    public function saveCategory($dados){
+    public function saveCategory($dados)
+    {
 
         $verify = $this->select()->where($dados)->get()->getRow();
 
-        if(!empty($verify)){
+        if (!empty($verify)) {
             return array('status' => false, 'msg' => 'Categoria já existe');
-        }
-        else{
+        } else {
 
-            if($this->save($dados)){
+            if ($this->save($dados)) {
                 return array('status' => true, 'msg' => 'Categoria cadastrada com sucesso');
-            }
-            else{
-                Logging::logSession('category', "Erro ao cadastrar categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error', 'error');
+            } else {
+                Logging::logSession('category', "Erro ao cadastrar categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error', 'error');
                 return array('status' => false, 'msg' => 'Erro ao cadastrar, tente novamente');
             }
         }
     }
 
-    public function updateCategory($dados){
+    public function updateCategory($dados)
+    {
 
         $verify = $this->find($dados['cat_id']);
 
-        if(empty($verify)){
+        if (empty($verify)) {
 
             return array('status' => false, 'msg' => 'Categoria não existe');
-        }
-        else{
-            if($this->save($dados)){
+        } else {
+            if ($this->save($dados)) {
                 return array('msg' => 'Categoria alterado com sucesso', 'status' => true);
-            }
-            else{
-                Logging::logSession('category', "Erro ao atualizar categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error', 'error');
+            } else {
+                Logging::logSession('category', "Erro ao atualizar categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error', 'error');
                 return array('status' => false, 'msg' => 'Erro ao alterar, tente novamente');
             }
         }
     }
 
-    public function deleteCategory($id){
+    public function deleteCategory($id)
+    {
 
         $verify = $this->find($id);
 
-        if(empty($verify)){
+        if (empty($verify)) {
             return array('status' => false, 'msg' => 'Categoria não existe');
-        }
-        else{
-            if($this->delete($id, false)){
+        } else {
+            if ($this->delete($id, false)) {
                 return array('msg' => 'Categoria deletado com sucesso', 'status' => true);
-            }
-            else{
-                Logging::logSession('category', "Erro ao excluir categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            } else {
+                Logging::logSession('category', "Erro ao excluir categoria {$verify['cat_nome']}: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return array('status' => false, 'msg' => 'Erro ao deletar, tente novamente');
             }
         }

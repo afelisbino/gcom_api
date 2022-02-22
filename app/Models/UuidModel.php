@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use App\Libraries\Logging;
@@ -12,24 +13,23 @@ class UuidModel extends Model
     protected $allowedFields = ['uuid_chave'];
     protected $returntype = 'array';
 
-    public function createKeyUser(){
-        
+    public function createKeyUser()
+    {
+
         $keyUser = null;
 
-        do{
+        do {
             $keyUser = Uuid::v4();
             $keyCheck = $this->where(['uuid_chave' => $keyUser])->get()->getRow();
-        }
-        while(!empty($keyCheck));
+        } while (!empty($keyCheck));
 
         $insert['uuid_chave'] = $keyUser;
 
-        if($this->save($insert)){
-            Logging::logSession('uuid', "Token de acesso cadastrado com sucesso - ({$_SESSION['REMOTE_ADDR']})", 'info');
+        if ($this->save($insert)) {
+            Logging::logSession('uuid', "Token de acesso cadastrado com sucesso - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return ['status' => true, 'uuid_chave' => $keyUser, 'uuid_id' => $this->getInsertId()];
-        }
-        else{
-            Logging::logSession('uuid', "Erro ao criar token de acesso: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+        } else {
+            Logging::logSession('uuid', "Erro ao criar token de acesso: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return ['status' => false, 'msg' => 'Erro ao salvar chave de usuario'];
         }
     }

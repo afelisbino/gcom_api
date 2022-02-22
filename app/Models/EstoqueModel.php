@@ -49,12 +49,11 @@ class EstoqueModel extends Model
 
                 $this->historico_estoque->registerProductMovement($estoque->est_id, $msg, $origem, "saida", $qtd_saida, $estoque->est_qtd_atual, $update['est_qtd_atual']);
 
-                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SESSION['REMOTE_ADDR']})", 'info');
+                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SERVER['REMOTE_ADDR']})", 'info');
 
                 return ['status' => true, 'msg' => 'Movimentação registrado com sucesso'];
-            } 
-            else {
-                Logging::logSession('stock', "Erro ao registrar saida do estoque: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            } else {
+                Logging::logSession('stock', "Erro ao registrar saida do estoque: " . $this->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return ['status' => false, 'msg' => 'Erro ao registrar a movimentação'];
             }
         } else {
@@ -79,11 +78,11 @@ class EstoqueModel extends Model
 
                 $this->historico_estoque->registerProductMovement($estoque->est_id, $msg, $origem, "entrada", $qtd_entrada, $estoque->est_qtd_atual, $update['est_qtd_atual']);
 
-                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SESSION['REMOTE_ADDR']})", 'info');
+                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SERVER['REMOTE_ADDR']})", 'info');
 
                 return ['status' => true, 'msg' => 'Movimentação registrado com sucesso'];
             } else {
-                Logging::logSession('stock', "Erro ao registrar entrada do estoque: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+                Logging::logSession('stock', "Erro ao registrar entrada do estoque: " . $this->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return ['status' => false, 'msg' => 'Erro ao registrar a movimentação'];
             }
         } else {

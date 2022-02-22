@@ -18,16 +18,17 @@ class Categoria extends ResourceController
     private $emp_id;
     protected $format = 'json';
 
-    public function __construct(){
+    public function __construct()
+    {
         $this->categoria = new CategoriaModel();
         $this->session = Services::session();
         $this->empresa = new EmpresaModel();
 
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
-        
-        if(empty($isCompany)){
-            Logging::logSession('category', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
-            
+
+        if (empty($isCompany)) {
+            Logging::logSession('category', "Empresa não ativa {$isCompany->emp_nome}. ({$_SERVER['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -46,45 +47,42 @@ class Categoria extends ResourceController
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
+        if (!empty($ret)) {
+            foreach ($ret as $obj) {
                 $opc = "<button class='btn btn-primary' onclick='buscarCategoria({$obj['cat_id']})' title='Editar categoria'><span class='fas fa-edit'></span></button>";
                 $opc .= "<button class='btn btn-danger' onclick='deletarCategoria({$obj['cat_id']})' title='Excluir categoria'><span class='fas fa-eraser'></span></button>";
-    
+
                 $resp['data'][$l][] = $opc;
                 $resp['data'][$l][] = ucfirst($obj['cat_nome']);
-    
+
                 $l++;
-            }    
+            }
         }
 
         return $this->respond($resp, 200, 'Sucesso');
-    
     }
 
     public function deleteCategory()
     {
         $dados = $this->request->getRawInput();
 
-        if(empty($dados['cat_id']) || !isset($dados['cat_id'])){
+        if (empty($dados['cat_id']) || !isset($dados['cat_id'])) {
             return $this->respond(['msg' => 'Categoria não encontrado', 'status' => false], 200, "Não encontrado");
-        }
-        else{
+        } else {
             $product = new ProdutoModel();
 
             $checkProduct = $product->findProduct(['produto.cat_id' => $dados['cat_id']]);
 
-            if(!empty($checkProduct)){
+            if (!empty($checkProduct)) {
                 return $this->respond(['status' => false, 'msg' => "Não é possivel excluir categoria, precisa excluir os produtos!"], 200, "Ok");
             }
 
             $ret = $this->categoria->deleteCategory($dados['cat_id']);
 
-            if($ret['status'] === true){
-                Logging::logSession('category', "Excluindo a categoria {$checkProduct->cat_nome}. ({$_SESSION['REMOTE_ADDR']})", "info");
+            if ($ret['status'] === true) {
+                Logging::logSession('category', "Excluindo a categoria {$checkProduct->cat_nome}. ({$_SERVER['REMOTE_ADDR']})", "info");
                 return $this->respondDeleted($ret, "Sucesso");
-            }
-            else{
+            } else {
                 return $this->respond($ret, 200, "Ok");
             }
         }
@@ -94,21 +92,19 @@ class Categoria extends ResourceController
     {
         $dados = $this->request->getPost();
 
-        if(!isset($dados['cat_nome']) || empty($dados['cat_nome'])){
+        if (!isset($dados['cat_nome']) || empty($dados['cat_nome'])) {
             return $this->respond(['msg' => 'Informar o nome da categoria', 'status' => false], 200, "Não encontrado");
-        }
-        else{
+        } else {
             $dados['emp_id'] = $this->emp_id;
 
             $ret = $this->categoria->saveCategory($dados);
 
-            if($ret['status'] === true){
-                Logging::logSession('category', "Cadastrando a categoria {$dados['cat_nome']}. ({$_SESSION['REMOTE_ADDR']})", "info");
+            if ($ret['status'] === true) {
+                Logging::logSession('category', "Cadastrando a categoria {$dados['cat_nome']}. ({$_SERVER['REMOTE_ADDR']})", "info");
                 return $this->respondCreated($ret, 'Sucesso');
-            }
-            else{
+            } else {
                 return $this->respond($ret, '200', 'OK');
-            }            
+            }
         }
     }
 
@@ -116,44 +112,41 @@ class Categoria extends ResourceController
     {
         $dados = $this->request->getRawInput();
 
-        if(empty($dados['cat_id']) || !isset($dados['cat_id'])){
+        if (empty($dados['cat_id']) || !isset($dados['cat_id'])) {
             return $this->respond(['msg' => 'Categoria não informado', 'status' => false], 200, "Não informado");
-        }
-        else if(empty($dados['cat_nome']) || !isset($dados['cat_nome'])){
+        } else if (empty($dados['cat_nome']) || !isset($dados['cat_nome'])) {
             return $this->respond(['msg' => 'Nome não informado', 'status' => false], 200, "Não informado");
-        }
-        else{
+        } else {
             $ret = $this->categoria->updateCategory($dados);
-            
-            if($ret['status'] === true){
-                Logging::logSession('category', "Atualizando a categoria {$dados['cat_nome']}. ({$_SESSION['REMOTE_ADDR']})", "info");
+
+            if ($ret['status'] === true) {
+                Logging::logSession('category', "Atualizando a categoria {$dados['cat_nome']}. ({$_SERVER['REMOTE_ADDR']})", "info");
                 return $this->respondUpdated($ret, 'Sucesso');
-            }
-            else{
+            } else {
                 return $this->respond($ret, '200', 'OK');
-            }  
+            }
         }
     }
 
-    public function searchCategory(){
+    public function searchCategory()
+    {
         $dados = $this->request->getGet();
-        
-        if(empty($dados['cat_id']) || !isset($dados['cat_id'])){
+
+        if (empty($dados['cat_id']) || !isset($dados['cat_id'])) {
             return $this->respond(['msg' => 'Categoria não encontrado', 'status' => false], 200, "OK");
-        }
-        else{
+        } else {
             $ret = $this->categoria->find($dados['cat_id']);
 
-            if(empty($ret)){
+            if (empty($ret)) {
                 return $this->respond(['msg' => 'Categoria não encontrado', 'status' => false], 200, "OK");
-            }
-            else{
+            } else {
                 return $this->respond($ret, 200, "Sucesso");
             }
         }
     }
 
-    public function listCategory(){
+    public function listCategory()
+    {
         $ret = $this->categoria->where(['emp_id' => $this->emp_id])->findAll();
 
         return $this->respond($ret, 200, "Ok");

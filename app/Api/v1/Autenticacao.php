@@ -63,7 +63,6 @@ class Autenticacao extends ResourceController{
         else{
             return $this->respond(['status' => false], 401, 'Error');
         }
-        
     }
 
     public function loginEmployee(){

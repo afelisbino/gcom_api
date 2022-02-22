@@ -32,7 +32,7 @@ class Financeiro extends ResourceController
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
 
         if (empty($isCompany)) {
-            Logging::logSession('finance', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+            Logging::logSession('finance', "Empresa não ativa {$isCompany->emp_nome}. ({$_SERVER['REMOTE_ADDR']})", "error");
 
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
@@ -132,13 +132,13 @@ class Financeiro extends ResourceController
     {
         $dados = $this->request->getGet();
 
-        if(!empty($dados['cxa_data_inicio']) || !empty($dados['cxa_data_fim'])){
+        if (!empty($dados['cxa_data_inicio']) || !empty($dados['cxa_data_fim'])) {
             $caixa = $this->caixa->getAllCash($this->emp_id, $dados['cxa_data_inicio'], $dados['cxa_data_fim']);
 
             $resp = array('total' => 0, 'total_venda' => 0, 'total_entrada' => 0, 'total_saida' => 0);
 
-            foreach($caixa as $obj){
-                
+            foreach ($caixa as $obj) {
+
                 $valores = $this->getTotalCash($obj['cxa_id']);
 
                 $resp['total'] += $valores['total'];
@@ -148,14 +148,13 @@ class Financeiro extends ResourceController
             }
 
             return $this->respond($resp, 200, 'Sucesso');
-        }
-        else{
+        } else {
             $caixa = $this->caixa->getCash(['emp_id' => $this->emp_id]);
 
             $resp = $this->getTotalCash($caixa->cxa_id);
 
             return $this->respond($resp, 200, 'Sucesso');
-        }        
+        }
     }
 
     public function open()
@@ -171,10 +170,10 @@ class Financeiro extends ResourceController
         $insert['emp_id'] = $this->emp_id;
 
         if ($this->caixa->save($insert)) {
-            Logging::logSession('cash', "Caixa aberto - ({$_SESSION['REMOTE_ADDR']})", 'info');
+            Logging::logSession('cash', "Caixa aberto - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return $this->respondCreated(['status' => true, 'msg' => 'Caixa ativo com sucesso!']);
         } else {
-            Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => 'Falha ao realizar a abertura'], 200, "Ok");
         }
     }
@@ -190,11 +189,10 @@ class Financeiro extends ResourceController
             $update['cxa_id'] = $caixa->cxa_id;
 
             if ($this->caixa->save($update)) {
-                Logging::logSession('cash', "Caixa reaberto - ({$_SESSION['REMOTE_ADDR']})", 'info');
+                Logging::logSession('cash', "Caixa reaberto - ({$_SERVER['REMOTE_ADDR']})", 'info');
                 return $this->respondUpdated(['status' => true, 'msg' => 'Caixa ativo com sucesso!']);
-            } 
-            else {
-                Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            } else {
+                Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return $this->respond(['status' => false, 'msg' => 'Falha ao realizar a abertura'], 200, "Ok");
             }
         }
@@ -212,10 +210,10 @@ class Financeiro extends ResourceController
         $update['cxa_status'] = 'suspenso';
 
         if ($this->caixa->save($update)) {
-            Logging::logSession('cash', "Caixa suspenso - ({$_SESSION['REMOTE_ADDR']})", 'info');
+            Logging::logSession('cash', "Caixa suspenso - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return $this->respondUpdated(['status' => true, 'msg' => 'Caixa fechado com sucesso!']);
         } else {
-            Logging::logSession('cash', "Erro ao suspender o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            Logging::logSession('cash', "Erro ao suspender o caixa: " . $this->caixa->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => 'Falha ao realizar o fechamento'], 200, "Ok");
         }
     }

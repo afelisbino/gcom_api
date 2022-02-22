@@ -13,7 +13,8 @@ use CodeIgniter\Config\Services;
 use CodeIgniter\RESTful\ResourceController;
 use Exception;
 
-class Venda extends ResourceController{
+class Venda extends ResourceController
+{
 
     protected $format = 'json';
 
@@ -23,15 +24,16 @@ class Venda extends ResourceController{
     private $session;
     private $emp_id;
 
-    public function __construct(){
+    public function __construct()
+    {
         $this->venda = new RegistroVendaModel();
         $this->item = new SaidaProdutoModel();
         $this->session = Services::session();
         $this->empresa = new EmpresaModel();
 
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
-        
-        if(empty($isCompany)){
+
+        if (empty($isCompany)) {
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -40,15 +42,15 @@ class Venda extends ResourceController{
         helper('functions_helpers');
     }
 
-    public function index(){
+    public function index()
+    {
         $dados = $this->request->getGet();
 
-        if(!empty($dados['rgv_data_inicio']) || !empty($dados['rgv_data_fim'])){
+        if (!empty($dados['rgv_data_inicio']) || !empty($dados['rgv_data_fim'])) {
             $ret = $this->venda->getAllSale($this->emp_id, $dados['rgv_data_inicio'], $dados['rgv_data_fim']);
-        }
-        else{
+        } else {
             $ret = $this->venda->getAllSale($this->emp_id);
-        }   
+        }
 
         $resp = array(
             'data' => array(),
@@ -58,8 +60,8 @@ class Venda extends ResourceController{
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
+        if (!empty($ret)) {
+            foreach ($ret as $obj) {
                 $opc = "<button class='btn btn-primary' onclick='buscarItens({$obj['rgv_id']})' title='Visualizar itens'><span class='fas fa-eye'></span></button>";
                 $opc .= "<button class='btn btn-danger' onclick='excluirVenda({$obj['rgv_id']})' title='Excluir venda'><span class='fas fa-trash'></span></button>";
 
@@ -76,11 +78,12 @@ class Venda extends ResourceController{
         return $this->respond($resp, 200, 'Sucesso');
     }
 
-    public function findDetailSale(){
+    public function findDetailSale()
+    {
 
         $dados = $this->request->getGet();
 
-        if(empty($dados['rgv_id'])){
+        if (empty($dados['rgv_id'])) {
             return $this->respond(['status' => false, 'msg' => 'Selecione a venda que deseja consultar!'], 200, "Ok");
         }
 
@@ -94,8 +97,8 @@ class Venda extends ResourceController{
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
+        if (!empty($ret)) {
+            foreach ($ret as $obj) {
 
                 $resp['data'][$l][] = ucfirst($obj['pro_nome']);
                 $resp['data'][$l][] = $obj['spr_qtd'];
@@ -108,28 +111,28 @@ class Venda extends ResourceController{
         return $this->respond($resp, 200, 'Sucesso');
     }
 
-    public function totalSaleToday(){
+    public function totalSaleToday()
+    {
         $ret = $this->venda->getTotalSalesValue(["date_format(rgv_data, '%Y-%m-%d')" => date('Y-m-d')]);
 
-        if(!empty($ret)) return $this->respond($ret, 200, "Sucesso");
-        
+        if (!empty($ret)) return $this->respond($ret, 200, "Sucesso");
+
         else return $this->respond(['status' => false, 'msg' => 'Nenhuma venda registrada hoje'], 200, "Ok");
-        
     }
 
-    public function deleteSale(){
+    public function deleteSale()
+    {
         $rgv_id = $this->request->getRawInput('rgv_id');
 
-        if(empty($rgv_id)){
+        if (empty($rgv_id)) {
             return $this->respond(['status' => false, 'msg' => 'Venda não localizada!'], 200, "Erro");
         }
 
-        if($this->venda->delete($rgv_id, false)){
-            Logging::logSession('sale', "Venda excluída com sucesso:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
+        if ($this->venda->delete($rgv_id, false)) {
+            Logging::logSession('sale', "Venda excluída com sucesso:  - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return $this->respondCreated(['status' => true, 'msg' => 'Venda excluida com sucesso!'], "Sucesso");
-        }
-        else{
-            Logging::logSession('sale', "Falha ao excluir venda: {$this->venda->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'info');
+        } else {
+            Logging::logSession('sale', "Falha ao excluir venda: {$this->venda->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return $this->respond(['status' => false, 'msg' => 'Falha ao excluir venda!'], 200, "Erro");
         }
     }

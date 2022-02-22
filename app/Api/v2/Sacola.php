@@ -36,8 +36,7 @@ class Sacola extends ResourceController
 
         if (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 406);
-        } 
-        else if (!Uuid::is_valid($dados['rgv_codigo'])) {
+        } else if (!Uuid::is_valid($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 500, "Venda invalida");
         }
 
@@ -66,13 +65,13 @@ class Sacola extends ResourceController
         return $this->respond(['status' => true, 'itens' => $resp['itens'], 'total' => numeroMoeda($resp['total'])], 200, "Ok");
     }
 
-    public function getTotalVenda(){
+    public function getTotalVenda()
+    {
         $dados = $this->request->getGet();
 
         if (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 406);
-        } 
-        else if (!Uuid::is_valid($dados['rgv_codigo'])) {
+        } else if (!Uuid::is_valid($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 406, "Venda invalida");
         }
 
@@ -89,11 +88,9 @@ class Sacola extends ResourceController
 
         if (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 406);
-        } 
-        elseif (empty($dados['pro_id']) || !isset($dados['pro_id'])) {
+        } elseif (empty($dados['pro_id']) || !isset($dados['pro_id'])) {
             return $this->respond(['status' => false, 'msg' => "Produto não encontrado ou não informado"], 406);
-        } 
-        else if (!Uuid::is_valid($dados['rgv_codigo'])) {
+        } else if (!Uuid::is_valid($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 500, "Venda invalida");
         }
 
@@ -108,8 +105,7 @@ class Sacola extends ResourceController
 
         if (empty($recuperaProduto)) {
             return $this->respond(['status' => false, 'msg' => "Produto não encontrado"], 404, "Produto não encontrado");
-        } 
-        elseif ($recuperaProduto->est_qtd_atual < $dados['spr_qtd'] || (($recuperaQtdAtual->spr_qtd_retirado + $dados['spr_qtd']) > $recuperaProduto->est_qtd_atual)) {
+        } elseif ($recuperaProduto->est_qtd_atual < $dados['spr_qtd'] || (($recuperaQtdAtual->spr_qtd_retirado + $dados['spr_qtd']) > $recuperaProduto->est_qtd_atual)) {
             return $this->respond(['status' => false, 'msg' => "Esse produto não possui a quantidade selecionada em estoque! - {$recuperaProduto->est_qtd_atual} und"], 200, "Quantidade inferior");
         }
 
@@ -118,36 +114,33 @@ class Sacola extends ResourceController
         $insertItem['spr_sub_total'] = ($recuperaProduto->pro_valor_venda * $dados['spr_qtd']);
 
         if (!$this->saida_produto->save($insertItem)) {
-            Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => "Item não adicionado a sacola, tente novamente!"], 500, "Erro ao adicionar a sacola");
-        } 
-        else {
+        } else {
             $insertItemVenda['spr_id'] = $this->saida_produto->getInsertID();
             $insertItemVenda['rgv_id'] = $recuperaVenda['rgv_id'];
 
-            if($this->saida_produto_venda->save($insertItemVenda)){
-                Logging::logSession('bag', "Item adicionado com sucesso! - ({$_SESSION['REMOTE_ADDR']})", 'info');
+            if ($this->saida_produto_venda->save($insertItemVenda)) {
+                Logging::logSession('bag', "Item adicionado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
 
                 return $this->respondCreated(['status' => true, 'msg' => 'Item adicionado com sucesso!']);
-            }
-            else{
-                Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto_venda->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            } else {
+                Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto_venda->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
 
                 return $this->respond(['status' => false, 'msg' => "Item não adicionado a sacola, tente novamente!"], 500, "Erro ao adicionar a sacola");
             }
         }
     }
 
-    public function removeItem(){
+    public function removeItem()
+    {
         $dados = $this->request->getRawInput();
 
         if (empty($dados['spr_id']) || !isset($dados['spr_id'])) {
             return $this->respond(['status' => false, 'msg' => "Item não encontrado ou não informado!"], 200, "Não encontrado");
-        }
-        elseif (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
+        } elseif (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 200, "Não encontrado");
-        } 
-        elseif (!Uuid::is_valid($dados['rgv_codigo'])) {
+        } elseif (!Uuid::is_valid($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 200, "Venda invalida");
         }
 
@@ -157,23 +150,21 @@ class Sacola extends ResourceController
             return $this->respond(['status' => false, 'msg' => "Item já excluido ou inexistente!"], 200, "Não encontrado");
         }
 
-        if($this->saida_produto_venda->removerItemVenda($dados['spr_id'])){
+        if ($this->saida_produto_venda->removerItemVenda($dados['spr_id'])) {
             if (!$this->saida_produto->delete($dados['spr_id'])) {
-                Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+                Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
 
                 return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 200, "Erro excluir item");
-            } 
-            else {
-                Logging::logSession('bag', "Item removido da sacola! - ({$_SESSION['REMOTE_ADDR']})", 'info');
+            } else {
+                Logging::logSession('bag', "Item removido da sacola! - ({$_SERVER['REMOTE_ADDR']})", 'info');
 
                 return $this->respondDeleted(['status' => true, 'msg' => "Item excluido com sucesso!"], "Sucesso");
             }
-        }
-        else{
-            Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto_venda->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+        } else {
+            Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto_venda->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
 
             return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 200, "Erro excluir item");
-        } 
+        }
     }
 
     public function changeQuantity()
@@ -182,11 +173,9 @@ class Sacola extends ResourceController
 
         if (empty($dados['spr_id']) || !isset($dados['spr_id'])) {
             return $this->respond(['status' => false, 'msg' => "Item não encontrado ou não informado!"], 406, "Não encontrado");
-        } 
-        elseif (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
+        } elseif (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 406, "Não encontrado");
-        } 
-        elseif (!Uuid::is_valid($dados['rgv_codigo'])) {
+        } elseif (!Uuid::is_valid($dados['rgv_codigo'])) {
             return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 500, "Venda invalida");
         }
 
@@ -198,7 +187,7 @@ class Sacola extends ResourceController
 
         $recuperaItem = $this->saida_produto->find($dados['spr_id']);
 
-        if(empty($recuperaItem)){
+        if (empty($recuperaItem)) {
             return $this->respond(['status' => false, 'msg' => "Item não encontrado"], 404, "Item não encontrado");
         }
 
@@ -207,8 +196,7 @@ class Sacola extends ResourceController
 
         if (empty($recuperaProduto)) {
             return $this->respond(['status' => false, 'msg' => "Produto não encontrado"], 404, "Produto não encontrado");
-        } 
-        elseif ($recuperaProduto->est_qtd_atual < $dados['spr_qtd'] || (($recuperaQtdAtual->spr_qtd_retirado + $dados['spr_qtd']) > $recuperaProduto->est_qtd_atual)) {
+        } elseif ($recuperaProduto->est_qtd_atual < $dados['spr_qtd'] || (($recuperaQtdAtual->spr_qtd_retirado + $dados['spr_qtd']) > $recuperaProduto->est_qtd_atual)) {
             return $this->respond(['status' => false, 'msg' => "Esse produto não possui a quantidade selecionada em estoque! - {$recuperaProduto->est_qtd_atual} und"], 200, "Quantidade inferior");
         }
 

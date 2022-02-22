@@ -32,7 +32,7 @@ class EmpresaModel extends Model
         if ($this->save($insert)) {
             return ['status' => true, 'msg' => 'Empresa criada com sucesso!', 'key' => $insert['emp_key']];
         } else {
-            Logging::logSession('company', "Falha ao cadastrar {$emp_nome}: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            Logging::logSession('company', "Falha ao cadastrar {$emp_nome}: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return ['status' => false, 'msg' => 'Falha ao cadastrar empresa'];
         }
     }
