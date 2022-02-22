@@ -2,18 +2,13 @@
 
 namespace App\Api\v1;
 
-use App\Models\CategoriaModel;
 use App\Models\EmpresaModel;
-use App\Models\FornecedorModel;
 use App\Models\ProdutoModel;
 use CodeIgniter\RESTful\ResourceController;
 use Config\Services;
-
 class Produto extends ResourceController{
 
     private $produto;
-    private $categoria;
-    private $fornecedor;
     private $empresa;
     private $session;
     private $emp_id;
@@ -23,8 +18,6 @@ class Produto extends ResourceController{
     public function __construct(){
         
         $this->produto = new ProdutoModel();
-        $this->fornecedor = new FornecedorModel();
-        $this->categoria = new CategoriaModel();
         $this->session = Services::session();
         $this->empresa = new EmpresaModel();
 
@@ -40,19 +33,23 @@ class Produto extends ResourceController{
     }
 
     public function index(){
-        $filtro = $_GET;
+        $filtro = $this->request->getGet();
 
         if(!empty($filtro['cat_id'])){
-            $where['cat_id'] = $filtro['cat_id'];
+            $where['produto.cat_id'] = $filtro['cat_id'];
         }
         
         if(!empty($filtro['frn_id'])){
-            $where['frn_id'] = $filtro['frn_id'];
+            $where['produto.frn_id'] = $filtro['frn_id'];
+        }
+
+        if(!empty($filtro['pro_codigo'])){
+            $where['pro_codigo'] = $filtro['pro_codigo'];
         }
         
-        $where['emp_id'] = $this->emp_id;
+        $where['produto.emp_id'] = $this->emp_id;
 
-        $ret = $this->produto->where($where)->findAll();
+        $ret = $this->produto->findAllProduct($where);
 
         $resp = array(
             'data' => array(),
@@ -68,15 +65,12 @@ class Produto extends ResourceController{
                 $opc = "<button class='btn btn-primary' onclick='buscarProduto({$obj['pro_id']})' title='Editar produto'><span class='fas fa-edit'></span></button>";
                 $opc .= "<button class='btn btn-danger' onclick='deletarProduto({$obj['pro_id']})' title='Excluir produto'><span class='fas fa-eraser'></span></button>";
 
-                $categoria = $this->categoria->find($obj['cat_id']);
-                $fornecedor = $this->fornecedor->find($obj['frn_id']);
-
                 $resp['data'][$l][] = $opc;
                 $resp['data'][$l][] = !empty($obj['pro_codigo']) ? $obj['pro_codigo'] : "--"; 
                 $resp['data'][$l][] = ucfirst($obj['pro_nome']);
                 $resp['data'][$l][] = numeroMoeda($obj['pro_valor_venda'], true);
-                $resp['data'][$l][] = ucfirst($categoria['cat_nome']);
-                $resp['data'][$l][] = ucfirst($fornecedor['frn_nome']);
+                $resp['data'][$l][] = ucfirst($obj['cat_nome']);
+                $resp['data'][$l][] = ucfirst($obj['frn_nome']);
 
                 $l++;
             }
