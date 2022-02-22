@@ -25,8 +25,6 @@ class ProdutoModel extends Model
         'emp_id'
     ];
 
-    private $logging;
-
     public function findProduct($where = array()){
 
         return $this->join('categoria', 'categoria.cat_id = produto.cat_id')
@@ -46,8 +44,6 @@ class ProdutoModel extends Model
     }
 
     public function saveProduct($dados){
-        $this->logging = new Logging();
-        
         if(empty($dados['pro_codigo'])){
             $this->where('pro_nome', $dados['pro_nome']);
         }
@@ -69,15 +65,16 @@ class ProdutoModel extends Model
                 $estoque['pro_id'] = $this->getInsertID();
     
                 if($this->estoque->save($estoque)){
+                    Logging::logSession('product', "Produto cadastrado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
                     return array('msg' => 'Produto cadastrado com sucesso', 'status' => true);
                 }
                 else{
-                    $this->logging->logSession('estoque', "Erro ao iniciar estoque do produto (ID {$estoque['pro_id']}): " . $this->estoque->errors(), 'error');
+                    Logging::logSession('stock', "Erro ao iniciar estoque do produto {$dados['pro_nome']}: " . $this->estoque->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                     return array('msg' => 'Produto cadastrado com sucesso, sem estoque inicializado', 'status' => true);
                 }
             }
             else{
-                $this->logging->logSession('produto', "Erro ao cadastrar produto: " . $this->errors(), 'error');
+                Logging::logSession('product', "Erro ao cadastrar o produto {$dados['pro_nome']}: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                 return array('msg' => 'Produto não cadastrado', 'status' => false);
             }
         }
@@ -87,7 +84,6 @@ class ProdutoModel extends Model
     }
 
     public function updateProduct($dados){
-        $this->logging = new Logging();
         $verify = $this->find($dados['pro_id']);
 
         if(!empty($verify)){
@@ -104,10 +100,11 @@ class ProdutoModel extends Model
                     $estoque['est_qtd_minimo'] = $dados['est_qtd_minimo'];
 
                     if($this->estoque->save($estoque)) {
+                        Logging::logSession('product', "Produto atualizado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
                         return array('msg' => 'Produto alterado com sucesso', 'status' => true);
                     }
                     else{
-                        $this->logging->logSession('estoque', "Erro ao atualizar produto: " . $this->estoque->errors(), 'error');
+                        Logging::logSession('stock', "Erro ao atualizar estoque do produto {$dados['pro_nome']}: " . $this->estoque->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                         return array('msg' => 'Não foi possivel atualizar o produto', 'status' => false);
                     } 
                 }
@@ -117,10 +114,13 @@ class ProdutoModel extends Model
                     $estoque['est_qtd_minimo'] = 0;
 
                     if($this->estoque->save($estoque)) {
+                        Logging::logSession('product', "Produto atualizado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
                         return array('msg' => 'Produto alterado com sucesso', 'status' => true);
                     }
                     else{
-                        $this->logging->logSession('estoque', "Erro ao atualizar produto: " . $this->estoque->errors(), 'error');
+                        Logging::logSession('stock', "Erro ao atualizar estoque do produto {$dados['pro_nome']}: " . $this->estoque->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+                        
                         return array('msg' => 'Não foi possivel atualizar o produto', 'status' => false);
                     } 
                 }
@@ -128,7 +128,8 @@ class ProdutoModel extends Model
                 return array('msg' => 'Produto alterado com sucesso', 'status' => true);            
             }
             else{
-                $this->logging->logSession('produto', "Erro ao atualizar produto: " . $this->errors(), 'error');
+                Logging::logSession('product', "Erro ao cadastrar o produto {$dados['pro_nome']}: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+                
                 return array('msg' => 'Não foi possivel atualizar o produto', 'status' => false);
             }
         }
@@ -138,7 +139,6 @@ class ProdutoModel extends Model
     }
 
     public function deleteProduct($id){
-        $this->logging = new Logging();
         $this->estoque = new EstoqueModel();
 
         $verify = $this->find($id);
@@ -154,22 +154,29 @@ class ProdutoModel extends Model
 
                 if($this->estoque->delete($estoque->est_id, false)){
                     if($this->delete($id, false)){
+                        Logging::logSession('product', "Produto excluido com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
                         return array('msg' => 'Produto deletado com sucesso', 'status' => true);
                     }
                     else{
-                        $this->logging->logSession('produto', "Erro ao excluir produto: " . $this->errors(), 'error');
+                        Logging::logSession('product', "Erro ao excluir o produto {$estoque->pro_nome}: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                         return array('status' => false, 'msg' => 'Erro ao deletar, tente novamente');
                     }
                 }
                 else{
-                    $this->logging->logSession('estoque', "Erro ao excluir estoque do produto (ID {$verify['pro_id']}): " . $this->estoque->errors(), 'error');
+                    Logging::logSession('stock', "Erro ao excluir o produto {$estoque->pro_nome}: " . $this->estoque->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+
+                    return array('status' => false, 'msg' => 'Erro ao deletar, tente novamente');
                 }
             }
             else if($this->delete($id, false)){
+                Logging::logSession('product', "Produto excluido com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
                 return array('msg' => 'Produto deletado com sucesso', 'status' => true);
             }
             else{
-                $this->logging->logSession('produto', "Erro ao excluir produto: " . $this->errors(), 'error');
+                Logging::logSession('product', "Erro ao excluir o produto {$verify['pro_nome']}: " . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+
                 return array('status' => false, 'msg' => 'Erro ao deletar, tente novamente');
             }
         }

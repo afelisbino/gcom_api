@@ -16,11 +16,7 @@ class FornecedorModel extends Model{
         'emp_id'
     ];
 
-    private $logging;
-
     public function saveProvider($dados){
-
-        $this->logging = new Logging();
         
         if(!empty($dados['frn_doc'])){
             $verify = $this->where('frn_doc', $dados['frn_doc'])->get()->getRow();
@@ -31,10 +27,11 @@ class FornecedorModel extends Model{
         }
         
         if($this->save($dados)){
+            Logging::logSession('provider', "Fornecedor cadastrado com sucesso:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
             return array('status' => true, 'msg' => 'Fornecedor cadastrado com sucesso');
         }
         else{
-            $this->logging->logSession('fornecedor', 'Erro ao cadastrar fornecedor: ' . $this->errors(), 'error');
+            Logging::logSession('provider', 'Erro ao cadastrar fornecedor: ' . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return array('status' => false, 'msg' => 'Erro ao cadastrar, tente novamente');
         }
         
@@ -42,7 +39,6 @@ class FornecedorModel extends Model{
 
     public function updateProvider($dados){
 
-        $this->logging = new Logging();
         $verify = $this->find($dados['frn_id']);
 
         if(empty($verify)){
@@ -52,10 +48,11 @@ class FornecedorModel extends Model{
         else{
             if($verify['frn_nome'] != $dados['frn_nome'] || $verify['frn_doc'] != $dados['frn_doc']){
                 if($this->save($dados)){
+                    Logging::logSession('provider', "Fornecedor atualizado com sucesso:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
                     return array('msg' => 'Fornecedor alterado com sucesso', 'status' => true);
                 }
                 else{
-                    $this->logging->logSession('fornecedor', 'Erro ao atualizar fornecedor: ' . $this->errors(), 'error');
+                    Logging::logSession('provider', 'Erro ao atualizar fornecedor: ' . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                     return array('status' => false, 'msg' => 'Erro ao alterar, tente novamente');
                 }
             }
@@ -67,7 +64,6 @@ class FornecedorModel extends Model{
 
     public function deleteProvider($id){
 
-        $this->logging = new Logging();
         $verify = $this->find($id);
 
         if(empty($verify)){
@@ -75,10 +71,11 @@ class FornecedorModel extends Model{
         }
         else{
             if($this->delete($id, false)){
-                $this->logging->logSession('fornecedor', 'Erro ao excluir fornecedor: ' . $this->errors(), 'error');
+                Logging::logSession('provider', "Fornecedor excluido com sucesso:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
                 return array('msg' => 'Fornecedor deletado com sucesso', 'status' => true);
             }
             else{
+                Logging::logSession('provider', 'Erro ao excluir fornecedor: ' . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                 return array('status' => false, 'msg' => 'Erro ao deletar, tente novamente');
             }
         }

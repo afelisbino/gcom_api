@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\UsuarioFuncionarioModel;
 use App\Models\EmpresaModel;
 use App\Models\PessoaModel;
@@ -28,6 +29,8 @@ class Funcionario extends ResourceController{
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
         
         if(empty($isCompany)){
+            Logging::logSession('employee', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -82,6 +85,8 @@ class Funcionario extends ResourceController{
         }
                 
         if(!$this->pessoa->save(['pes_nome' => $dados['pes_nome'], 'emp_id' => $this->emp_id])){
+            Logging::logSession('employee', "Pessoa não cadastrada: {$this->pessoa->errors()} - ({$_SESSION['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' =>"Houve um erro interno, entra em contato com o desenvolvedor"], 400, "Erro");
         }
 
@@ -113,6 +118,8 @@ class Funcionario extends ResourceController{
         $hasPerson = $this->usuarioFun->find($dados['fun_id']);
 
         if(!$this->pessoa->save(['pes_id' => $hasPerson['pes_id'], 'pes_nome' => $dados['pes_nome']])){
+            Logging::logSession('employee', "Pessoa não cadastrada: {$this->pessoa->errors()} - ({$_SESSION['REMOTE_ADDR']})", "error");
+            
             return $this->respond(['status' => false, 'msg' =>"Houve um erro interno, entra em contato com o desenvolvedor"], 400, "Error");
         }
 

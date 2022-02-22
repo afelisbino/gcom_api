@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\EmpresaModel;
 use App\Models\EstoqueModel;
 use App\Models\HistoricoSaidaProdutoModel;
@@ -28,6 +29,8 @@ class Estoque extends ResourceController{
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
         
         if(empty($isCompany)){
+            Logging::logSession('stock', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -115,10 +118,11 @@ class Estoque extends ResourceController{
             }
             else{
                 if($this->estoque->save($dados)){
+                    Logging::logSession('stock', "Estoque criado com sucesso: - ({$_SESSION['REMOTE_ADDR']})", 'info');
                     return $this->respondCreated(['status' => true, 'msg' => 'Estoque criado com sucesso'], 'Sucesso');
                 }
                 else{
-                    $this->logging->logSession('estoque', "Erro ao criar o estoque: " . $this->estoque->errors(), 'error');
+                    Logging::logSession('stock', "Erro ao criar o estoque: " . $this->estoque->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                     return $this->respond(['msg' => "Erro ao criar estoque desse produto, tente novamente", 'status' => false], 200, 'Ok');
                 }
             }
@@ -141,10 +145,11 @@ class Estoque extends ResourceController{
             $verify = $this->estoque->findStorage(['estoque.pro_id' => $dados['pro_id']]);
 
             if($verify->est_qtd_atual >= $dados['est_qtd_saida']){
+                
                 return $this->respondUpdated($this->estoque->registerStoreOutput($dados['pro_id'], $dados['est_qtd_saida'], $dados['hsp_origem'], $dados['hsp_msg']));
             }
             else{
-                $this->logging->logSession('estoque', "Erro ao registrar saida do estoque: " . $this->estoque->errors(), 'error');
+                
                 return $this->respond(['status' => false, 'msg' => 'Não foi possivel registrar saida do estoque'], 200, 'Ok');
             }
         }

@@ -118,6 +118,7 @@ class Sacola extends ResourceController
         $insertItem['spr_sub_total'] = ($recuperaProduto->pro_valor_venda * $dados['spr_qtd']);
 
         if (!$this->saida_produto->save($insertItem)) {
+            Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => "Item não adicionado a sacola, tente novamente!"], 500, "Erro ao adicionar a sacola");
         } 
         else {
@@ -125,9 +126,13 @@ class Sacola extends ResourceController
             $insertItemVenda['rgv_id'] = $recuperaVenda['rgv_id'];
 
             if($this->saida_produto_venda->save($insertItemVenda)){
+                Logging::logSession('bag', "Item adicionado com sucesso! - ({$_SESSION['REMOTE_ADDR']})", 'info');
+
                 return $this->respondCreated(['status' => true, 'msg' => 'Item adicionado com sucesso!']);
             }
             else{
+                Logging::logSession('bag', "Item não adicionado a sacola: {$this->saida_produto_venda->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+
                 return $this->respond(['status' => false, 'msg' => "Item não adicionado a sacola, tente novamente!"], 500, "Erro ao adicionar a sacola");
             }
         }
@@ -137,31 +142,37 @@ class Sacola extends ResourceController
         $dados = $this->request->getRawInput();
 
         if (empty($dados['spr_id']) || !isset($dados['spr_id'])) {
-            return $this->respond(['status' => false, 'msg' => "Item não encontrado ou não informado!"], 406, "Não encontrado");
+            return $this->respond(['status' => false, 'msg' => "Item não encontrado ou não informado!"], 200, "Não encontrado");
         }
         elseif (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
-            return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 406, "Não encontrado");
+            return $this->respond(['status' => false, 'msg' => "Codigo da venda não encontrado ou não informado"], 200, "Não encontrado");
         } 
         elseif (!Uuid::is_valid($dados['rgv_codigo'])) {
-            return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 500, "Venda invalida");
+            return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 200, "Venda invalida");
         }
 
         $recuperaItemSacola = $this->saida_produto->find($dados['spr_id']);
 
         if (empty($recuperaItemSacola)) {
-            return $this->respond(['status' => false, 'msg' => "Item já excluido ou inexistente!"], 404, "Não encontrado");
+            return $this->respond(['status' => false, 'msg' => "Item já excluido ou inexistente!"], 200, "Não encontrado");
         }
 
         if($this->saida_produto_venda->removerItemVenda($dados['spr_id'])){
             if (!$this->saida_produto->delete($dados['spr_id'])) {
-                return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 500, "Erro excluir item");
+                Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+
+                return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 200, "Erro excluir item");
             } 
             else {
+                Logging::logSession('bag', "Item removido da sacola! - ({$_SESSION['REMOTE_ADDR']})", 'info');
+
                 return $this->respondDeleted(['status' => true, 'msg' => "Item excluido com sucesso!"], "Sucesso");
             }
         }
         else{
-            return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 500, "Erro excluir item");
+            Logging::logSession('bag', "Item não removido da sacola: {$this->saida_produto_venda->errors()} - ({$_SESSION['REMOTE_ADDR']})", 'error');
+
+            return $this->respond(['status' => false, 'msg' => "Erro ao excluir item da sacola tente novamente!"], 200, "Erro excluir item");
         } 
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\EmpresaModel;
 use App\Models\FornecedorModel;
 use CodeIgniter\RESTful\ResourceController;
@@ -27,6 +28,8 @@ class Fornecedor extends ResourceController
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
         
         if(empty($isCompany)){
+            Logging::logSession('provider', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Api\v2;
 
+use App\Libraries\Logging;
 use App\Models\CaixaModel;
 use App\Models\EmpresaModel;
 use App\Models\MovimentacaoCaixaModel;
@@ -167,9 +168,10 @@ class Financeiro extends ResourceController
         $insert['emp_id'] = $this->emp_id;
 
         if ($this->caixa->save($insert)) {
+            Logging::logSession('cash', "Caixa aberto - ({$_SESSION['REMOTE_ADDR']})", 'info');
             return $this->respondCreated(['status' => true, 'msg' => 'Caixa ativo com sucesso!']);
         } else {
-            $this->logging->logSession('caixa', "Erro ao abrir o caixa: " . $this->caixa->errors(), 'error');
+            Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => 'Falha ao realizar a abertura'], 200, "Ok");
         }
     }
@@ -180,14 +182,17 @@ class Financeiro extends ResourceController
 
         if (empty($caixa)) {
             return $this->respond(['status' => false, 'msg' => "Não é possivel retornar o caixa ativo! entra em contato com o desenvolvedor"], 400, "Error");
-        } else {
+        } 
+        else {
             $update['cxa_status'] = 'ativo';
             $update['cxa_id'] = $caixa->cxa_id;
 
             if ($this->caixa->save($update)) {
+                Logging::logSession('cash', "Caixa reaberto - ({$_SESSION['REMOTE_ADDR']})", 'info');
                 return $this->respondUpdated(['status' => true, 'msg' => 'Caixa ativo com sucesso!']);
-            } else {
-                $this->logging->logSession('caixa', "Erro ao abrir o caixa: " . $this->caixa->errors(), 'error');
+            } 
+            else {
+                Logging::logSession('cash', "Erro ao abrir o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                 return $this->respond(['status' => false, 'msg' => 'Falha ao realizar a abertura'], 200, "Ok");
             }
         }
@@ -205,10 +210,11 @@ class Financeiro extends ResourceController
         $update['cxa_status'] = 'suspenso';
 
         if ($this->caixa->save($update)) {
-            return $this->respondUpdated(['status' => true, 'msg' => 'Caixa suspenso com sucesso!']);
+            Logging::logSession('cash', "Caixa suspenso - ({$_SESSION['REMOTE_ADDR']})", 'info');
+            return $this->respondUpdated(['status' => true, 'msg' => 'Caixa fechado com sucesso!']);
         } else {
-            $this->logging->logSession('caixa', "Erro ao suspender o caixa: " . $this->caixa->errors(), 'error');
-            return $this->respond(['status' => false, 'msg' => 'Falha ao realizar a suspensão do caixa'], 200, "Ok");
+            Logging::logSession('cash', "Erro ao suspender o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
+            return $this->respond(['status' => false, 'msg' => 'Falha ao realizar o fechamento'], 200, "Ok");
         }
     }
 
@@ -225,9 +231,10 @@ class Financeiro extends ResourceController
         $update['cxa_data_fechamento'] = date('Y-m-d H:i:s');
 
         if ($this->caixa->save($update)) {
+            Logging::logSession('cash', "Caixa fechado - ({$_SESSION['REMOTE_ADDR']})", 'info');
             return $this->respondUpdated(['status' => true, 'msg' => 'Caixa fechado com sucesso!']);
         } else {
-            $this->logging->logSession('caixa', "Erro ao fechar o caixa: " . $this->caixa->errors(), 'error');
+            Logging::logSession('cash', "Erro ao fechar o caixa: " . $this->caixa->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => 'Falha ao realizar o fechamento'], 200, "Ok");
         }
     }
@@ -241,33 +248,5 @@ class Financeiro extends ResourceController
         }
 
         return $this->respond($resp, 200, "Sucesso");
-    }
-
-    public function inputCash()
-    {
-
-        $dados = $this->request->getPost();
-
-        if (empty($dados['hcx_vlr']) || !isset($dados['hcx_vlr'])) {
-            return $this->respond(['status' => false, 'msg' => "Informe o valor da entrada!"], 202, 'Ok');
-        }
-
-        $ret = $this->historico_caixa->setInputCash($dados['hcx_vlr'], $this->emp_id, $dados['hcx_msg']);
-
-        return $this->respondCreated($ret, "Sucesso");
-    }
-
-    public function outputCash()
-    {
-
-        $dados = $this->request->getPost();
-
-        if (empty($dados['hcx_vlr']) || !isset($dados['hcx_vlr'])) {
-            return $this->respond(['status' => false, 'msg' => "Informe o valor da saida!"], 202, 'Ok');
-        }
-
-        $ret = $this->historico_caixa->setOutputCash($dados['hcx_vlr'], $this->emp_id, $dados['hcx_msg']);
-
-        return $this->respondCreated($ret, "Sucesso");
     }
 }

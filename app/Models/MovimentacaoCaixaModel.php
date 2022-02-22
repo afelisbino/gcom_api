@@ -24,7 +24,6 @@ class MovimentacaoCaixaModel extends Model{
 
     public function __construct(){
         $this->caixa = new CaixaModel();
-        $this->logging = new Logging();
     }
 
     public function setInputCash($hcx_vlr, $emp_id, $hcx_msg = null){
@@ -43,10 +42,11 @@ class MovimentacaoCaixaModel extends Model{
         $insert['emp_id'] = $emp_id;
 
         if($this->save($insert)){
+            Logging::logSession('cash', "Registrado entrada de caixa:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
             return ['status' => true, 'msg' => 'Entrada registrado com sucesso!'];
         }
         else{
-            $this->logging->logSession('caixa', 'Falha ao registrar entrada do caixa: ' . $this->errors(), 'error');
+            Logging::logSession('cash', 'Falha ao registrar entrada de caixa: ' . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return ['status' => false, 'msg' => 'Falha ao registrar entrada de caixa!'];
         }
     }
@@ -67,10 +67,11 @@ class MovimentacaoCaixaModel extends Model{
         $insert['emp_id'] = $emp_id;
 
         if($this->save($insert)){
+            Logging::logSession('cash', "Registrado saída de caixa:  - ({$_SESSION['REMOTE_ADDR']})", 'info');
             return ['status' => true, 'msg' => 'Saída registrado com sucesso!'];
         }
         else{
-            $this->logging->logSession('caixa', 'Falha ao registrar saida do caixa: ' . $this->errors(), 'error');
+            Logging::logSession('cash', 'Falha ao registrar saida de caixa: ' . $this->errors() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
             return ['status' => false, 'msg' => 'Falha ao registrar saída de caixa!'];
         }
     }

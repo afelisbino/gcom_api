@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\CategoriaModel;
 use App\Models\EmpresaModel;
 use App\Models\FornecedorModel;
@@ -33,6 +34,8 @@ class Produto extends ResourceController{
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
         
         if(empty($isCompany)){
+            Logging::logSession('product', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -91,17 +94,21 @@ class Produto extends ResourceController{
 
         if (!isset($dados['pro_nome']) || empty($dados['pro_nome'])) {
             return $this->respond(['msg' => 'Nome não informado', 'status' => false], 200, "Não informado");
-        } else if (!isset($dados['pro_valor_venda']) || empty($dados['pro_valor_venda'])) {
+        } 
+        else if (!isset($dados['pro_valor_venda']) || empty($dados['pro_valor_venda'])) {
             return $this->respond(['msg' => 'Valor do produto não informado', 'status' => false], 200, "Não informado");
-        } else if (!isset($dados['cat_id']) || empty($dados['cat_id'])) {
+        } 
+        else if (!isset($dados['cat_id']) || empty($dados['cat_id'])) {
             return $this->respond(['msg' => 'Categoria não informado', 'status' => false], 200, "Não informado");
-        } else if (!isset($dados['frn_id']) || empty($dados['frn_id'])) {
+        } 
+        else if (!isset($dados['frn_id']) || empty($dados['frn_id'])) {
             return $this->respond(['msg' => 'Fornecedor não informado', 'status' => false], 200, "Não informado");
-        } else {
+        } 
+        else {
             if(!empty($foto)){
                 $name = $foto->getRandomName();
                 if (!$foto->move(WRITEPATH . "uploads/", $name)) {
-                    $this->logging->logSession('upload', 'Não foi possivel salvar arquivo: ' . $foto->getErrorString(), 'error');
+                    Logging::logSession('product', "Não foi possivel salvar arquivo do produto {$dados['pro_nome']}: " . $foto->getErrorString() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 } else {
                     $dados['pro_foto'] = "uploads/" . $name;
                 }
@@ -140,7 +147,7 @@ class Produto extends ResourceController{
             if(!empty($foto)){
                 $name = $foto->getRandomName();
                 if (!$foto->move(WRITEPATH . "uploads/", $name)) {
-                    $this->logging->logSession('upload', 'Não foi possivel salvar arquivo: ' . $foto->getErrorString(), 'error');
+                    Logging::logSession('product', 'Não foi possivel salvar arquivo: ' . $foto->getErrorString() . " - ({$_SESSION['REMOTE_ADDR']})", 'error');
                 } else {
                     $dados['pro_foto'] = "uploads/" . $name;
                 }

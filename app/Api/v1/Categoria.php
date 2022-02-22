@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\CategoriaModel;
 use App\Models\EmpresaModel;
 use App\Models\ProdutoModel;
@@ -25,6 +26,8 @@ class Categoria extends ResourceController
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
         
         if(empty($isCompany)){
+            Logging::logSession('category', "Empresa não ativa {$isCompany->emp_nome}. ({$_SESSION['REMOTE_ADDR']})", "error");
+            
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
@@ -78,6 +81,7 @@ class Categoria extends ResourceController
             $ret = $this->categoria->deleteCategory($dados['cat_id']);
 
             if($ret['status'] === true){
+                Logging::logSession('category', "Excluindo a categoria {$checkProduct->cat_nome}. ({$_SESSION['REMOTE_ADDR']})", "info");
                 return $this->respondDeleted($ret, "Sucesso");
             }
             else{
@@ -99,6 +103,7 @@ class Categoria extends ResourceController
             $ret = $this->categoria->saveCategory($dados);
 
             if($ret['status'] === true){
+                Logging::logSession('category', "Cadastrando a categoria {$dados['cat_nome']}. ({$_SESSION['REMOTE_ADDR']})", "info");
                 return $this->respondCreated($ret, 'Sucesso');
             }
             else{
@@ -121,6 +126,7 @@ class Categoria extends ResourceController
             $ret = $this->categoria->updateCategory($dados);
             
             if($ret['status'] === true){
+                Logging::logSession('category', "Atualizando a categoria {$dados['cat_nome']}. ({$_SESSION['REMOTE_ADDR']})", "info");
                 return $this->respondUpdated($ret, 'Sucesso');
             }
             else{

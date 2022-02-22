@@ -41,6 +41,4 @@ class Produto extends ResourceController{
         
         return $this->respond($products, 200, 'Ok');
     }
-
-
 }

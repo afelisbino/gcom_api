@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Libraries\Logging;
 use App\Models\UuidModel;
 use CodeIgniter\Model;
 
@@ -44,9 +45,11 @@ class UsuarioFuncionarioModel extends Model{
         $insert['fun_ativo'] = 1;
 
         if($this->save($insert)){
+            Logging::logSession('employee', "Usuario cadastrado com sucesso - ({$_SESSION['REMOTE_ADDR']})", "info");
             return ['status' => true, 'msg' => 'Usuario salvo com sucesso!', 'key' => $keyUser['uuid_chave']];
         }
         else{
+            Logging::logSession('employee', "Erro ao cadastrar usuario: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", "error");
             return ['status' => false, 'msg' => 'Erro ao salvar novo usuario, tente novamente!'];
         }        
     }
@@ -57,9 +60,11 @@ class UsuarioFuncionarioModel extends Model{
         $update['fun_senha'] = md5($fun_senha);
         
         if($this->save($update)){
+            Logging::logSession('employee', "Usuario atualizado com sucesso - ({$_SESSION['REMOTE_ADDR']})", "info");
             return ['status' => true, 'msg' => 'Usuario alterado com sucesso!'];
         }
         else{
+            Logging::logSession('employee', "Erro ao atualizar usuario: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", "error");
             return ['status' => false, 'msg' => 'Erro ao alterar usuario, tente novamente!'];
         }  
     }
@@ -70,11 +75,13 @@ class UsuarioFuncionarioModel extends Model{
         $update['fun_ativo'] = $fun_status;
         
         if($this->save($update)){
+            Logging::logSession('employee', "Usuario atualizado com sucesso - ({$_SESSION['REMOTE_ADDR']})", "info");
             return ['status' => true, 'msg' => 'Usuario alterado com sucesso!'];
         }
         else{
+            Logging::logSession('employee', "Erro ao atualizar usuario: {$this->errors()} - ({$_SESSION['REMOTE_ADDR']})", "error");
             return ['status' => false, 'msg' => 'Erro ao alterar usuario, tente novamente!'];
-        }  
+        }    
     }
 
     public function loginUser($fun_usuario, $fun_senha){
