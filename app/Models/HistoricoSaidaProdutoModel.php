@@ -29,6 +29,7 @@ class HistoricoSaidaProdutoModel extends Model{
         $this->join('estoque', 'estoque.est_id = historico_saida_produto.est_id', 'left');
         $this->join('produto', 'produto.pro_id = estoque.pro_id', 'left');
         $this->where($where);
+        $this->orderBy('hsp_data', "DESC");
         
         return $this->get()->getResultArray();
     }

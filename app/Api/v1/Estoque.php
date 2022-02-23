@@ -66,11 +66,11 @@ class Estoque extends ResourceController
 
         $l = 0;
 
-        if (!empty($ret)) {
-            foreach ($ret as $obj) {
-                $opc = "<button class='btn btn-danger' onclick='registrarSaida({$obj['pro_id']})' title='Registrar saida'><span class='fas fa-sign-out-alt'></span></button>";
-                $opc .= $obj['pro_disponivel'] == 1 ? "<button class='btn btn-warning' onclick='pausarProduto({$obj['pro_id']})' title='Pausar produto'><span class='fas fa-pause text-white'></span></button>" : "<button class='btn btn-success' onclick='retornarProduto({$obj['pro_id']})' title='Disponibilizar Produto'><span class='fas fa-check'></span></button>";
-
+        if(!empty($ret)){
+            foreach($ret as $obj){
+                $opc = "<button class='btn btn-primary' onclick='editaEstoque({$obj['pro_id']})' title='Editar estoque'><span class='fas fa-pen'></span></button>";
+                $opc .= $obj['pro_disponivel'] == 1 ? "<button class='btn btn-danger' onclick='pausarProduto({$obj['pro_id']})' title='Retirar  produto'><span class='fas fa-power-off text-white'></span></button>" : "<button class='btn btn-success' onclick='retornarProduto({$obj['pro_id']})' title='Disponibilizar Produto'><span class='fas fa-power-off'></span></button>";
+              
                 $resp['data'][$l][] = $opc;
                 $resp['data'][$l][] = $obj['pro_codigo'];
                 $resp['data'][$l][] = ucfirst($obj['pro_nome']);

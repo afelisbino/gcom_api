@@ -64,8 +64,8 @@ $routes->group('api', function ($routes) {
 			$routes->get('all', 'Produto::listAllProduct', ['filter' => 'auth_user']);
 			$routes->post('update', 'Produto::updateProduct', ['filter' => 'auth_user']);
 			$routes->delete('delete', 'Produto::deleteProduct', ['filter' => 'auth_user']);
-			$routes->patch('pause', 'Produto::pauseProduct', ['filter' => 'auth_user']);
-			$routes->patch('avaliable', 'Produto::avaliableProduct', ['filter' => 'auth_user']);
+			$routes->put('pause', 'Produto::pauseProduct', ['filter' => 'auth_user']);
+			$routes->put('avaliable', 'Produto::avaliableProduct', ['filter' => 'auth_user']);
 			$routes->group('search', function ($routes) {
 				$routes->get('id', 'Produto::searchProductId', ['filter' => 'auth_user']);
 				$routes->get('barcode', 'Produto::searchProductCodBarra', ['filter' => 'auth_user']);
