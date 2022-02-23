@@ -26,9 +26,9 @@ class Getnet
 		switch ($ambiente) {
 			case 'homolog':
 				$this->url = 'https://api-sandbox.getnet.com.br/';
-				$this->seller_id = '26fe5d0a-0779-4e9d-9f2a-681d5e334824';
-				$this->client_id = 'c3f1df76-6fcc-4bd4-9e24-b593a651b797';
-				$this->client_secret = '911803f6-2d25-4227-a154-7ed7ee11bccb';
+				$this->seller_id = '';
+				$this->client_id = '';
+				$this->client_secret = '';
 				break;
 			case 'producao':
 				$this->url = '';
