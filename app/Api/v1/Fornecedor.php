@@ -2,6 +2,7 @@
 
 namespace App\Api\v1;
 
+use App\Libraries\Logging;
 use App\Models\EmpresaModel;
 use App\Models\FornecedorModel;
 use CodeIgniter\RESTful\ResourceController;
@@ -25,15 +26,18 @@ class Fornecedor extends ResourceController
         helper(['functions_helpers']);
 
         $isCompany = $this->empresa->getCompany(['emp_key' => $this->session->get('token_company'), 'emp_ativo' => 1]);
-        
-        if(empty($isCompany)){
+
+        if (empty($isCompany)) {
+            Logging::logSession('provider', "Empresa não ativa {$isCompany->emp_nome}. ({$_SERVER['REMOTE_ADDR']})", "error");
+
             return $this->respond(['status' => false, 'msg' => 'Empresa não ativa, entre em contato com o desenvolvedor!'], 400, 'Error');
         }
 
         $this->emp_id = $isCompany->emp_id;
     }
 
-    public function index(){
+    public function index()
+    {
         $ret = $this->fornecedor->where(['emp_id' => $this->emp_id])->findAll();
 
         $resp = array(
@@ -44,128 +48,120 @@ class Fornecedor extends ResourceController
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
+        if (!empty($ret)) {
+            foreach ($ret as $obj) {
 
                 $opc = "<button class='btn btn-primary' onclick='buscarFornecedor({$obj['frn_id']})' title='Editar fornecedor'><span class='fas fa-edit'></span></button>";
                 $opc .= "<button class='btn btn-danger' onclick='deletarFornecedor({$obj['frn_id']})' title='Excluir fornecedor'><span class='fas fa-eraser'></span></button>";
-    
+
                 $resp['data'][$l][] = $opc;
                 $resp['data'][$l][] = ucfirst($obj['frn_nome']);
                 $resp['data'][$l][] = !empty($obj['frn_doc']) ? mascaraDocumento($obj['frn_doc']) : "--";
-                
+
                 $l++;
             }
         }
 
         return $this->respond($resp, 200, 'Sucesso');
-        
     }
 
-    public function deleteProvider(){
+    public function deleteProvider()
+    {
 
         $dados = $this->request->getRawInput();
 
-        if(empty($dados['frn_id']) || !isset($dados['frn_id'])){
+        if (empty($dados['frn_id']) || !isset($dados['frn_id'])) {
             return $this->respond(['msg' => 'Fornecedor não encontrado', 'status' => false], 200, "Não encontrado");
-        }
-        else{
+        } else {
             $ret = $this->fornecedor->deleteProvider($dados['frn_id']);
 
-            if($ret['status'] === true){
+            if ($ret['status'] === true) {
                 return $this->respondDeleted($ret, "Sucesso");
-            }
-            else{
+            } else {
                 return $this->respond($ret, 200, "Ok");
             }
         }
     }
 
-    public function newProvider(){
+    public function newProvider()
+    {
         $dados = $this->request->getPost();
 
-        if(!isset($dados['frn_nome']) || empty($dados['frn_nome'])){
+        if (!isset($dados['frn_nome']) || empty($dados['frn_nome'])) {
             return $this->respond(['msg' => 'Informar o nome do fornecedor', 'status' => false], 500, "Não encontrado");
-        }
-        else{
-            if(!empty($dados['frn_doc'])){
-                if(strlen(cleanDoc($dados['frn_doc'])) > 11 && !validaCnpj(cleanDoc($dados['frn_doc']))){
+        } else {
+            if (!empty($dados['frn_doc'])) {
+                if (strlen(cleanDoc($dados['frn_doc'])) > 11 && !validaCnpj(cleanDoc($dados['frn_doc']))) {
                     return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 500, "Doc invalido");
-                }
-                else if(!validateCPF(cleanDoc($dados['frn_doc']))){
+                } else if (!validateCPF(cleanDoc($dados['frn_doc']))) {
                     return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 500, "Doc invalido");
                 }
             }
 
             $dados['emp_id'] = $this->emp_id;
-            
+
             $ret = $this->fornecedor->saveProvider($dados);
 
-            if($ret['status'] === true){
+            if ($ret['status'] === true) {
                 return $this->respondCreated($ret, 'Sucesso');
-            }
-            else{
+            } else {
                 return $this->respond($ret, '200', 'OK');
             }
         }
     }
 
-    public function updateProvider(){
+    public function updateProvider()
+    {
         $dados = $this->request->getRawInput();
 
-        if(!isset($dados['frn_nome']) || empty($dados['frn_nome'])){
+        if (!isset($dados['frn_nome']) || empty($dados['frn_nome'])) {
             return $this->respond(['msg' => 'Nome do fornecedor não informado', 'status' => false], 200, "Não informado");
-        }
-        else if(!isset($dados['frn_id']) || empty($dados['frn_id'])){
+        } else if (!isset($dados['frn_id']) || empty($dados['frn_id'])) {
             return $this->respond(['msg' => 'Fornecedor não encontrado', 'status' => false], 200, "Não encontrado");
-        }
-        else{
-            if(!empty($dados['frn_doc'])){
-                if(!validaCnpj(cleanDoc($dados['frn_doc']))){
+        } else {
+            if (!empty($dados['frn_doc'])) {
+                if (!validaCnpj(cleanDoc($dados['frn_doc']))) {
                     return $this->respond(['msg' => 'Documento não é valido', 'status' => false], 200, "Doc invalido");
                 }
             }
 
             $ret = $this->fornecedor->updateProvider($dados);
 
-            if($ret['status'] === true){
+            if ($ret['status'] === true) {
                 return $this->respondUpdated($ret, 'Sucesso');
-            }
-            else{
+            } else {
                 return $this->respond($ret, '200', 'OK');
             }
         }
     }
 
-    public function searchProvider(){
+    public function searchProvider()
+    {
         $dados = $this->request->getGet();
 
-        if(!empty($dados['frn_doc']) || isset($dados['frn_doc'])){
+        if (!empty($dados['frn_doc']) || isset($dados['frn_doc'])) {
             $resp = $this->fornecedor->findProvider(['frn_doc' => cleanDoc($dados['frn_doc'])]);
 
-            if(empty($resp)){
+            if (empty($resp)) {
                 return $this->respond(['msg' => 'Fornecedor não encontrado', 'status' => false], 200, "OK");
-            }
-            else{
+            } else {
                 return $this->respond($resp, 200, 'Sucesso');
             }
-        }
-        else if(!empty($dados['frn_id']) || isset($dados['frn_id'])){
+        } else if (!empty($dados['frn_id']) || isset($dados['frn_id'])) {
             $resp = $this->fornecedor->findProvider(['frn_id' => $dados['frn_id']]);
 
-            if(empty($resp)){
+            if (empty($resp)) {
                 return $this->respond(['msg' => 'Fornecedor não encontrado', 'status' => false], 200, "OK");
-            }
-            else{
+            } else {
                 return $this->respond($resp, 200, 'Sucesso');
             }
-        }
-        else{
+        } else {
             return $this->respond(['msg' => 'Fornecedor não informado', 'status' => false], 200, 'Ok');
         }
     }
 
-    public function listProvider(){
+    public function listProvider()
+    {
         $ret = $this->fornecedor->where(['emp_id' => $this->emp_id])->findAll();
 
         return $this->respond($ret, 200, "Ok");

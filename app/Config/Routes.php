@@ -87,7 +87,6 @@ $routes->group('api', function ($routes) {
 		$routes->group('sale', function ($routes) {
 			$routes->get('list', 'Venda::index', ['filter' => 'auth_user']);
 			$routes->get('find', 'Venda::findDetailSale', ['filter' => 'auth_user']);
-			$routes->post('new', 'Venda::newSale', ['filter' => 'auth_user']);
 			$routes->delete('delete', 'Venda::deleteSale', ['filter' => 'auth_user']);
 			$routes->group('view', function ($routes) {
 				$routes->get('today', 'Venda::totalSaleToday', ['filter' => 'auth_user']);
@@ -193,8 +192,6 @@ $routes->group('api', function ($routes) {
 				$routes->get('status', 'Financeiro::statusCaixa', ['filter' => 'auth_system']);
 			});
 			$routes->group('history', function ($routes) {
-				$routes->post('input', 'Financeiro::inputCash', ['filter' => 'auth_system']);
-				$routes->post('output', 'Financeiro::outputCash', ['filter' => 'auth_system']);
 				$routes->get('view', 'Financeiro::historicCashHandling', ['filter' => 'auth_system']);
 			});
 		});
