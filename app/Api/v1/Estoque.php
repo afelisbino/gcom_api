@@ -39,9 +39,8 @@ class Estoque extends ResourceController
         $this->emp_id = $isCompany->emp_id;
     }
 
-    public function index()
-    {
-        $filtro = $_GET;
+    public function index(){
+        $filtro = $this->request->getGet();
 
         if (!empty($filtro['cat_id'])) {
             $where['produto.cat_id'] = $filtro['cat_id'];
@@ -51,6 +50,10 @@ class Estoque extends ResourceController
             $where['produto.frn_id'] = $filtro['frn_id'];
         }
 
+        if(!empty($filtro['pro_codigo'])){
+            $where['produto.pro_codigo'] = $filtro['pro_codigo'];
+        }
+        
         $where['produto.emp_id'] = $this->emp_id;
 
         $ret = $this->estoque->findAllStorage($where);
@@ -182,6 +185,10 @@ class Estoque extends ResourceController
             $where['produto.frn_id'] = $dados['frn_id'];
         }
 
+        if(!empty($filtro['pro_codigo'])){
+            $where['produto.pro_codigo'] = $dados['pro_codigo'];
+        }
+        
         $ret = $this->historico_saida_produto->findHistory($where);
 
         $resp = array(
