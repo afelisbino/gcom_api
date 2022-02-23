@@ -5,7 +5,6 @@ namespace App\Api\v2;
 use App\Libraries\Logging;
 use App\Libraries\Uuid;
 use App\Models\CaixaModel;
-use App\Models\EmpresaModel;
 use App\Models\EstoqueModel;
 use App\Models\PessoaModel;
 use App\Models\RegistroVendaModel;
@@ -22,15 +21,14 @@ class Venda extends ResourceController
     private $venda;
     private $caixa;
     private $pessoa;
-    private $logging;
     private $emp_id;
     private $saida_produto;
     private $sistema;
+    private $estoque;
 
     public function __construct()
     {
         $this->venda = new RegistroVendaModel();
-        $this->logging = new Logging();
         $this->sistema = new SistemaModel();
         $this->pessoa = new PessoaModel();
         $this->caixa = new CaixaModel();
@@ -49,12 +47,12 @@ class Venda extends ResourceController
         $recuperaCaixa = $this->caixa->getCash(['emp_id' => $this->emp_id], ['ativo']);
 
         if (empty($recuperaCaixa)) {
-            return $this->respond(['status' => false, 'msg' => "Caixa não se encontra aberto, favor realize a abertura!"], 406, "Caixa invalido");
+            return $this->respond(['status' => false, 'msg' => "Caixa não se encontra aberto, favor realize a abertura!"], 200, "Caixa invalido");
         }
-        
+
         $verificaVenda = $this->venda->where(['cxa_id' => $recuperaCaixa->cxa_id, 'rgv_fiado' => 0, 'rgv_status' => 'aberto'])->first();
 
-        if(!empty($verificaVenda)){
+        if (!empty($verificaVenda)) {
             return $this->respond(['status' => false, 'msg' => "Existe uma venda aberta", 'rgv_codigo' => $verificaVenda['rgv_codigo']], 200, "Venda aberto");
         }
 
@@ -66,9 +64,12 @@ class Venda extends ResourceController
         $insertSale['rgv_codigo'] = Uuid::v4();
 
         if (!$this->venda->save($insertSale)) {
-            $this->logging->logSession('venda', "Erro ao salvar nova venda: " . $this->venda->errors(), 'error');
-            return $this->respond(['status' => false, 'msg' => "Falha ao criar venda"], 406, "Erro");
+            Logging::logSession('sale', "Erro ao salvar nova venda: " . $this->venda->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
+
+            return $this->respond(['status' => false, 'msg' => "Falha ao criar venda"], 200, "Erro");
         } else {
+            Logging::logSession('sale', "Nova venda criada - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
             return $this->respondCreated(['status' => true, 'rgv_codigo' => $insertSale['rgv_codigo']]);
         }
     }
@@ -78,25 +79,23 @@ class Venda extends ResourceController
         $dados = $this->request->getRawInput();
 
         if (empty($dados['rgv_codigo']) || !isset($dados['rgv_codigo'])) {
-            return $this->respond(['status' => false, 'msg' => 'Venda não informada'], 406, "Não informado");
-        } 
-        else if (!Uuid::is_valid($dados['rgv_codigo'])) {
-            return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 406, "Venda invalida");
+            return $this->respond(['status' => false, 'msg' => 'Venda não informada'], 200, "Não informado");
+        } else if (!Uuid::is_valid($dados['rgv_codigo'])) {
+            return $this->respond(['status' => false, 'msg' => 'Venda invalida, entra em contato com desenvolvedor'], 200, "Venda invalida");
         }
 
         $recuperaVenda = $this->venda->where(['rgv_codigo' => $dados['rgv_codigo']])->first();
 
         if (empty($recuperaVenda)) {
-            return $this->respond(['status' => false, 'msg' => 'Venda não encontrada, inicie uma nova venda'], 404, "Não encontrado");
+            return $this->respond(['status' => false, 'msg' => 'Venda não encontrada, inicie uma nova venda'], 200, "Não encontrado");
         }
 
         $this->saida_produto = new SaidaProdutoModel();
         $totalCompra = $this->saida_produto->getTotal($recuperaVenda['rgv_id']);
 
-        if($dados['totalDesconto'] > 0){
+        if ($dados['totalDesconto'] > 0) {
             $updateSale['rgv_vlr_total'] = $dados['totalDesconto'];
-        }
-        else{
+        } else {
             $updateSale['rgv_vlr_total'] = $totalCompra->total;
         }
 
@@ -107,7 +106,7 @@ class Venda extends ResourceController
 
         if ($dados['rgv_fiado'] === '1') {
 
-            if(empty($dados['pes_nome'])){
+            if (empty($dados['pes_nome'])) {
                 return $this->respond(['status' => false, 'msg' => 'Nome do cliente não informado'], 406, "Não informado");
             }
 
@@ -115,9 +114,10 @@ class Venda extends ResourceController
 
             if (empty($cli)) {
                 if ($this->pessoa->save(['pes_nome' => lcfirst($dados['pes_nome']), 'emp_id' => $this->emp_id])) {
+                    Logging::logSession('client', "Cliente cadastrado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
                     $updateSale['pes_id'] = $this->pessoa->getInsertID();
                 } else {
-                    $this->logging->logSession('cliente', "Erro ao cadastrar cliente: " . $this->pessoa->errors(), 'error');
+                    Logging::logSession('client', "Erro ao cadastrar cliente: " . $this->pessoa->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                     return $this->respond(['status' => false, 'msg' => "Falha ao cadastrar cliente"], 500, "Erro ao cadastrar cliente");
                 }
             } else {
@@ -126,6 +126,7 @@ class Venda extends ResourceController
         }
 
         if (!$this->venda->save($updateSale)) {
+            Logging::logSession('sale', "Erro ao finalizar a venda: " . $this->venda->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => "Falha ao finalizar venda"], 500, "Erro ao finalizar venda");
         } else {
             $recuperaSacola = $this->saida_produto->getItemSale($recuperaVenda['rgv_id']);
@@ -133,6 +134,8 @@ class Venda extends ResourceController
             foreach ($recuperaSacola as $item) {
                 $this->estoque->registerStoreOutput($item['pro_id'], $item['spr_qtd'], "Venda");
             }
+
+            Logging::logSession('sale', "Venda finalizado com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
 
             return $this->respondUpdated(['status' => true, 'msg' => "Venda finalizado com sucesso"], 200, "Sucesso");
         }
@@ -182,9 +185,10 @@ class Venda extends ResourceController
             $update['rgv_status'] = 'finalizado';
 
             if ($this->venda->save($update)) {
+                Logging::logSession('sale', "Venda pago com sucesso! - ({$_SERVER['REMOTE_ADDR']})", 'info');
                 return $this->respondUpdated(['status' => true, 'msg' => "Venda paga com sucesso"]);
             } else {
-                $this->logging->logSession('venda', "Erro ao finalizar venda fiado (ID {$dados['rgv_id']}) : " . $this->venda->errors(), 'error');
+                Logging::logSession('sale', "Erro ao finalizar venda fiado {$fiado['rgv_codigo']}: " . $this->venda->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return $this->respond(['status' => false, 'msg' => "Erro ao finalizar venda"], 202, "Ok");
             }
         } else {
@@ -192,11 +196,12 @@ class Venda extends ResourceController
         }
     }
 
-    public function findDetailSale(){
+    public function findDetailSale()
+    {
 
         $dados = $this->request->getGet();
 
-        if(empty($dados['rgv_id'])){
+        if (empty($dados['rgv_id'])) {
             return $this->respond(['status' => false, 'msg' => 'Selecione a venda que deseja consultar!'], 200, "Ok");
         }
 
@@ -210,8 +215,8 @@ class Venda extends ResourceController
 
         $l = 0;
 
-        if(!empty($ret)){
-            foreach($ret as $obj){
+        if (!empty($ret)) {
+            foreach ($ret as $obj) {
 
                 $resp['data'][$l][] = ucfirst($obj['pro_nome']);
                 $resp['data'][$l][] = $obj['spr_qtd'];

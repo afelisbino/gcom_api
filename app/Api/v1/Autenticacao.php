@@ -19,14 +19,10 @@ class Autenticacao extends ResourceController{
     private $funcionario;
     private $cliente;
     private $empresa;
-    private $uuid;
-    private $logging;
 
     public function __construct(){
         $this->session = Services::session();
         $this->empresa = new EmpresaModel();
-        $this->logging = new Logging();
-        $this->uuid = new Uuid();
 
         helper('functions_helpers');
     }
@@ -35,7 +31,7 @@ class Autenticacao extends ResourceController{
         $token = $this->request->getGet('token');
         $uuidModel = new UuidModel();
 
-        if($this->uuid::is_valid($token)){
+        if(Uuid::is_valid($token)){
             if($this->session->has('token_connection')){
                 if($this->session->get('token_connection') === $token){
                     $this->funcionario = new UsuarioFuncionarioModel();
@@ -67,7 +63,6 @@ class Autenticacao extends ResourceController{
         else{
             return $this->respond(['status' => false], 401, 'Error');
         }
-        
     }
 
     public function loginEmployee(){
@@ -88,12 +83,12 @@ class Autenticacao extends ResourceController{
             if($isValidUser->fun_ativo == 1){
                 $company = $this->empresa->getCompany(['emp_id' => $isValidUser->emp_id]);
 
-                $this->logging->logSession('auth/employee', "{$isValidUser->fun_usuario} - Login - {$_SERVER['REMOTE_ADDR']}", "info");
+                Logging::logSession('auth/employee', "{$isValidUser->fun_usuario} - Login - {$_SERVER['REMOTE_ADDR']}", "info");
 
                 $sessionUser = [
                     'token_user' => $isValidUser->uuid_chave,
                     'token_company' => $company->emp_key,
-                    'token_connection' => $this->uuid::v4()
+                    'token_connection' => Uuid::v4()
                 ];
 
                 $this->session->set($sessionUser);
@@ -101,20 +96,20 @@ class Autenticacao extends ResourceController{
                 return $this->respond(['status' => true, 'msg' => 'Usuario autenticado com sucesso', 'token' => $sessionUser['token_connection'], 'usuario' => $isValidUser->pes_nome], 200, "Sucesso");
             }
             else{
-                $this->logging->logSession('auth/employee', "{$isValidUser->fun_usuario} - Tentiva, usuario bloqueado - {$_SERVER['REMOTE_ADDR']}", "warning");
+                Logging::logSession('auth/employee', "{$isValidUser->fun_usuario} - Tentiva, usuario bloqueado - {$_SERVER['REMOTE_ADDR']}", "warning");
 
                 return $this->respond(['status' => false, 'msg' => 'Usuario desativado, procura o administrador'], 200, "Ok");
             }
         }
         else{
-            $this->logging->logSession('auth/employee', "Tentiva login do IP - {$_SERVER['REMOTE_ADDR']}", "error");
+            Logging::logSession('auth/employee', "Tentiva login do IP - {$_SERVER['REMOTE_ADDR']}", "error");
 
             return $this->respond(['status' => false, 'msg' => 'Usuario ou senha incorreto!'], 200, "Ok");
         }
     }
 
     public function logoutEmployee(){
-        $this->logging->logSession('auth/employee', "Logout {$this->session->get('token_user')} - {$_SERVER['REMOTE_ADDR']}", "info");
+        Logging::logSession('auth/employee', "Logout {$this->session->get('token_user')} - {$_SERVER['REMOTE_ADDR']}", "info");
 
         if($this->session->has('token_user')){
             $this->session->destroy();
@@ -153,19 +148,19 @@ class Autenticacao extends ResourceController{
         $isValidUser = $this->cliente->loginUser($company->emp_id, $user, $password);
 
         if(!empty($isValidUser)){
-            $this->logging->logSession('auth/client', "{$isValidUser->ucl_usuario} - Login - {$_SERVER['REMOTE_ADDR']}", "info");
+            Logging::logSession('auth/client', "{$isValidUser->ucl_usuario} - Login - {$_SERVER['REMOTE_ADDR']}", "info");
 
             return $this->respond(['status' => true, 'msg' => 'Usuario autenticado com sucesso'], 200, "Sucesso");
         }
         else{
-            $this->logging->logSession('auth/client', "Tentiva login do IP - {$_SERVER['REMOTE_ADDR']}", "error");
+            Logging::logSession('auth/client', "Tentiva login do IP - {$_SERVER['REMOTE_ADDR']}", "error");
 
             return $this->respond(['status' => false, 'msg' => 'Usuario ou senha incorreto!'], 200, "Ok");
         }
     }
 
     public function logoutClient(){
-        $this->logging->logSession('auth/client', "Logout {$this->session->get('token_user')} - {$_SERVER['REMOTE_ADDR']}", "info");
+        Logging::logSession('auth/client', "Logout {$this->session->get('token_user')} - {$_SERVER['REMOTE_ADDR']}", "info");
 
         $this->session->destroy();
 
