@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Models;
 
+use App\Libraries\Logging;
 use App\Libraries\Uuid;
 use CodeIgniter\Model;
 
@@ -11,21 +13,23 @@ class UuidModel extends Model
     protected $allowedFields = ['uuid_chave'];
     protected $returntype = 'array';
 
-    public function createKeyUser(){
-        $uuidLib = new Uuid();
+    public function createKeyUser()
+    {
 
-        do{
-            $keyUser = $uuidLib::v4();
+        $keyUser = null;
+
+        do {
+            $keyUser = Uuid::v4();
             $keyCheck = $this->where(['uuid_chave' => $keyUser])->get()->getRow();
-        }
-        while(!empty($keyCheck));
+        } while (!empty($keyCheck));
 
         $insert['uuid_chave'] = $keyUser;
 
-        if($this->save($insert)){
+        if ($this->save($insert)) {
+            Logging::logSession('uuid', "Token de acesso cadastrado com sucesso - ({$_SERVER['REMOTE_ADDR']})", 'info');
             return ['status' => true, 'uuid_chave' => $keyUser, 'uuid_id' => $this->getInsertId()];
-        }
-        else{
+        } else {
+            Logging::logSession('uuid', "Erro ao criar token de acesso: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return ['status' => false, 'msg' => 'Erro ao salvar chave de usuario'];
         }
     }

@@ -18,12 +18,6 @@ class EstoqueModel extends Model
     ];
 
     private $historico_estoque;
-    private $logging;
-
-    public function __construct()
-    {
-        $this->logging = new Logging();
-    }
 
     public function findAllStorage($where = array())
     {
@@ -55,10 +49,11 @@ class EstoqueModel extends Model
 
                 $this->historico_estoque->registerProductMovement($estoque->est_id, $msg, $origem, "saida", $qtd_saida, $estoque->est_qtd_atual, $update['est_qtd_atual']);
 
+                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
                 return ['status' => true, 'msg' => 'Movimentação registrado com sucesso'];
             } else {
-                $this->logging->logSession('estoque', 'Erro ao registrar a movimentação de saida: ' . $this->errors());
-
+                Logging::logSession('stock', "Erro ao registrar saida do estoque: " . $this->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return ['status' => false, 'msg' => 'Erro ao registrar a movimentação'];
             }
         } else {
@@ -83,9 +78,11 @@ class EstoqueModel extends Model
 
                 $this->historico_estoque->registerProductMovement($estoque->est_id, $msg, $origem, "entrada", $qtd_entrada, $estoque->est_qtd_atual, $update['est_qtd_atual']);
 
+                Logging::logSession('stock', "Estoque atualizado com sucesso: - ({$_SERVER['REMOTE_ADDR']})", 'info');
+
                 return ['status' => true, 'msg' => 'Movimentação registrado com sucesso'];
             } else {
-                $this->logging->logSession('estoque', 'Erro ao registrar a movimentação de entrada: ' . $this->errors());
+                Logging::logSession('stock', "Erro ao registrar entrada do estoque: " . $this->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
                 return ['status' => false, 'msg' => 'Erro ao registrar a movimentação'];
             }
         } else {

@@ -2,8 +2,6 @@
 
 namespace App\Api\v1;
 
-use App\Libraries\Logging;
-use App\Models\CaixaModel;
 use App\Models\SistemaModel;
 use CodeIgniter\RESTful\ResourceController;
 
@@ -16,7 +14,6 @@ class Sistema extends ResourceController
 
     public function __construct()
     {
-        $this->logging = new Logging();
         $this->sistema = new SistemaModel();
 
         helper('functions_helpers');
@@ -26,10 +23,10 @@ class Sistema extends ResourceController
     {
         if (empty($emp_nome)) {
             return $this->respond(['status' => false, 'msg' => 'Nome da empresa não informado!'], 500, "Nome inválido");
-        } else if (empty($emp_doc)) {
+        } 
+        else if (empty($emp_doc)) {
             return $this->respond(['status' => false, 'msg' => 'Documento da empresa não informado!'], 500, "Documento inválido");
         }
-
 
         if (strlen(somenteNumeros($emp_doc)) > 11) {
             if (!validaCnpj($emp_doc)) {
@@ -42,6 +39,5 @@ class Sistema extends ResourceController
         }
 
         return $this->respondCreated($this->sistema->novoSistema($emp_doc, $emp_nome), "Sucesso");
-        
     }
 }

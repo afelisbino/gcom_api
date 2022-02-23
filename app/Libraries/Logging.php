@@ -4,8 +4,7 @@ namespace App\Libraries;
 
 class Logging
 {
-	private $log_directory = "../writable/logs/";
-
+	
 	/** Gera o log e monta as pastas com os arquivos logs
 	 * ANO/ANO-MES/DIA-01.log
 	 *
@@ -17,18 +16,18 @@ class Logging
 	 * @param $mensage
 	 * @param null $level
 	 */
-	public function logSession($folder, $mensage, $level = null)
+	public static function logSession($folder, $mensage, $level = null)
 	{
 		// Caminho da pasta
-		$directory = $this->log_directory . $folder;
+		$directory = WRITEPATH  . "/logs/" . $folder;
 
 		$year = date('Y');
 		$month = date('m');
 		$day = date('d');
 
 		// Caminho pasta Log
-		if (!is_dir($this->log_directory)) :
-			mkdir($this->log_directory, 0777, true);
+		if (!is_dir(WRITEPATH . '/logs')) :
+			mkdir(WRITEPATH . '/logs', 0777, true);
 		endif;
 
 		// Caminho pasta escolhida $folder
