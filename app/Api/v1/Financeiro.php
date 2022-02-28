@@ -50,8 +50,8 @@ class Financeiro extends ResourceController
         $total_entrada = $this->historico_caixa->getTotalInputCash($cxa_id);
         $total_saida = $this->historico_caixa->getTotalOutputCash($cxa_id);
 
-        $ret['total'] = (($total_venda->total_venda + (empty($total_entrada->total_input) ? 0.00 : $total_entrada->total_input)) - (empty($total_saida->total_output) ? 0.00 : $total_saida->total_output));
-        $ret['total_venda'] = $total_venda->total_venda;
+        $ret['total'] = ((($total_venda->total_venda - $total_venda->total_desconto) + (empty($total_entrada->total_input) ? 0.00 : $total_entrada->total_input)) - (empty($total_saida->total_output) ? 0.00 : $total_saida->total_output));
+        $ret['total_venda'] = ($total_venda->total_venda - $total_venda->total_desconto);
         $ret['total_entrada'] = empty($total_entrada->total_input) ? 0.00 : $total_entrada->total_input;
         $ret['total_saida'] = empty($total_saida->total_output) ? 0.00 : $total_saida->total_output;
 
