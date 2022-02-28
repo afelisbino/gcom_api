@@ -27,7 +27,7 @@ class CaixaModel extends Model{
         }
 
         $this->select('cxa_data_abertura, cxa_data_fechamento, cxa_status, cxa_id');
-        $this->orderBy('cxa_data_Abertura', 'DESC');
+        $this->orderBy('cxa_data_abertura', 'DESC');
         $this->limit(1);
 
         return $this->get()->getRow();
