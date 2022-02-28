@@ -48,8 +48,7 @@ class Venda extends ResourceController
 
         if (!empty($dados['rgv_data_inicio']) || !empty($dados['rgv_data_fim'])) {
             $ret = $this->venda->getAllSale($this->emp_id, $dados['rgv_data_inicio'], $dados['rgv_data_fim']);
-        }
-        else {
+        } else {
             $ret = $this->venda->getAllSale($this->emp_id);
         }
 
@@ -69,8 +68,7 @@ class Venda extends ResourceController
                 $resp['data'][$l][] = $opc;
                 $resp['data'][$l][] = getDataBR($obj['rgv_data']);
                 $resp['data'][$l][] = numeroMoeda($obj['rgv_vlr_total']);
-                $resp['data'][$l][] = numeroMoeda($obj['rgv_desconto']);
-                $resp['data'][$l][] = numeroMoeda($obj['rgv_vlr_total'] - $obj['rgv_desconto']);
+                $resp['data'][$l][] = ucfirst($obj['rgv_forma_pag']);
                 $resp['data'][$l][] = $obj['rgv_fiado'] == 1 ? "Fiado" : "Normal";
 
                 $l++;
