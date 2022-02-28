@@ -241,10 +241,19 @@ class Financeiro extends ResourceController
 
     public function statusCaixa()
     {
-        $resp = $this->caixa->getCash(['emp_id' => $this->emp_id]);
+        $recuperaCaixa = $this->caixa->getCash(['emp_id' => $this->emp_id]);
 
-        if (empty($resp)) {
+        $resp = [];
+
+        if (empty($recuperaCaixa)) {
             $resp['cxa_status'] = 'fechado';
+            $resp['cxa_data_abertura'] = "--";
+            $resp['cxa_data_fechamento'] = "--";    
+        }
+        else{
+            $resp['cxa_status'] = $recuperaCaixa->cxa_status;
+            $resp['cxa_data_abertura'] = getDataBR($recuperaCaixa->cxa_data_abertura);
+            $resp['cxa_data_fechamento'] = getDataBR($recuperaCaixa->cxa_data_fechamento);
         }
 
         return $this->respond($resp, 200, "Sucesso");
