@@ -212,6 +212,7 @@ $routes->group('api', function ($routes) {
 		});
 
 		$routes->cli('migration', 'MigrationDataController::importCaixa');
+		$routes->cli('correction/(:any)/(:num)', 'CorrectionSaleTotalController::index/$1/$2');
 	});
 });
 
