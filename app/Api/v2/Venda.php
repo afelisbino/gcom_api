@@ -93,8 +93,12 @@ class Venda extends ResourceController
         $this->saida_produto = new SaidaProdutoModel();
         $totalCompra = $this->saida_produto->getTotal($recuperaVenda['rgv_id']);
 
-        $updateSale['rgv_vlr_total'] = $totalCompra->total;
-        $updateSale['rgv_desconto'] = $dados['rgv_desconto'];
+        if ($dados['totalDesconto'] > 0) {
+            $updateSale['rgv_vlr_total'] = $dados['totalDesconto'];
+        } else {
+            $updateSale['rgv_vlr_total'] = $totalCompra->total;
+        }
+
         $updateSale['rgv_id'] = $recuperaVenda['rgv_id'];
         $updateSale['rgv_fiado'] = $dados['rgv_fiado'];
         $updateSale['rgv_status'] = ($dados['rgv_fiado'] != 0) ? 'aberto' : 'finalizado';
@@ -121,13 +125,10 @@ class Venda extends ResourceController
             }
         }
 
-        Logging::logSession('sale', "Informações da venda ({$dados['rgv_codigo']}): \n" . json_encode($updateSale), 'info');
-
         if (!$this->venda->save($updateSale)) {
             Logging::logSession('sale', "Erro ao finalizar a venda: " . $this->venda->errors() . " - ({$_SERVER['REMOTE_ADDR']})", 'error');
             return $this->respond(['status' => false, 'msg' => "Falha ao finalizar venda"], 500, "Erro ao finalizar venda");
-        } 
-        else {
+        } else {
             $recuperaSacola = $this->saida_produto->getItemSale($recuperaVenda['rgv_id']);
 
             foreach ($recuperaSacola as $item) {

@@ -12,7 +12,6 @@ class RegistroVendaModel extends Model
     protected $allowedFields = [
         'rgv_data',
         'rgv_vlr_total',
-        'rgv_desconto',
         'rgv_forma_pag',
         'rgv_status',
         'rgv_fiado',
@@ -23,7 +22,6 @@ class RegistroVendaModel extends Model
 
     public function getTotalSalesValue($where){
         $this->selectSum('rgv_vlr_total', 'total_venda');
-        $this->selectSum('rgv_desconto', 'total_desconto');
         $this->selectCount('rgv_id', 'qtd_venda');
         $this->where($where);
         return $this->get()->getRow();
