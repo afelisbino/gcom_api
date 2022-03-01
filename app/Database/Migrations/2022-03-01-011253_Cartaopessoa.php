@@ -9,7 +9,7 @@ class Cartaopessoa extends Migration
 	public function up()
 	{
 		$this->forge->addField([
-			'tel_id' => [
+			'car_id' => [
 				'type' => 'int',
 				'null' => false
 			],
