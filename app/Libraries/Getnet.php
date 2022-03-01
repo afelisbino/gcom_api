@@ -37,7 +37,7 @@ class Getnet
 				$this->client_secret = '';
 				break;
 			default:
-				$this->logging->logSession('getnet', "Ambiente de execução inválido", "warning");
+			    Logging::logSession('getnet', "Ambiente de execução inválido", "warning");
 				return;
 		}
 
@@ -76,14 +76,14 @@ class Getnet
 			$respObj = json_decode($resp);
 
 			if (isset($respObj->error)) {
-				$this->logging->logSession('getnet', "Erro ao validar credenciais ({$respObj->error_description}).", "error");
+				Logging::logSession('getnet', "Erro ao validar credenciais ({$respObj->error_description}).", "error");
 			} else {
 				$this->token_autenticacao = $respObj->token_type . ' ' . $respObj->access_token;
 
-				$this->logging->logSession('getnet', "Token liberado pela getnet", "info");
+				Logging::logSession('getnet', "Token liberado pela getnet", "info");
 			}
 		} else {
-			$this->logging->logSession('getnet', "Erro ao tentar validar credenciais", "error");
+			Logging::logSession('getnet', "Erro ao tentar validar credenciais", "error");
 		}
 	}
 
@@ -148,13 +148,13 @@ class Getnet
 				$ret['status'] = false;
 				$ret['msg'] = "Erro ao verificar o cartao";
 
-				$this->logging->logSession('getnet', "Erro ao verificar cartao ({$respObj->message}).", "error");
+				Logging::logSession('getnet', "Erro ao verificar cartao ({$respObj->message}).", "error");
 			}
 		} else {
 			$ret['status'] = false;
 			$ret['msg'] = "Erro ao verificar o cartao";
 
-			$this->logging->logSession('getnet', "Erro na comunicação com a GETNET", "error");
+			Logging::logSession('getnet', "Erro na comunicação com a GETNET", "error");
 		}
 
 		return $ret;
@@ -171,7 +171,7 @@ class Getnet
 		if (empty($car_numero)) {
 			$ret['status'] = false;
 
-			$this->logging->logSession('getnet', "Numero do cartao informado está inválido", "warning");
+			Logging::logSession('getnet', "Numero do cartao informado está inválido", "warning");
 
 			return $ret;
 		}
@@ -211,13 +211,13 @@ class Getnet
 				$ret['status'] = false;
 				$ret['msg'] = "Erro ao autenticar o cartao";
 
-				$this->logging->logSession('getnet', "Erro ao gerar token do cartao ({$respObj->message}).", "error");
+				Logging::logSession('getnet', "Erro ao gerar token do cartao ({$respObj->message}).", "error");
 			}
 		} else {
 			$ret['status'] = false;
 			$ret['msg'] = "Erro ao autenticar o cartao";
 
-			$this->logging->logSession('getnet', "Erro na comunicação com a GETNET", "error");
+			Logging::logSession('getnet', "Erro na comunicação com a GETNET", "error");
 		}
 
 		return $ret;
@@ -235,7 +235,7 @@ class Getnet
 			$ret['status'] = false;
 			$ret['msg'] = "Dados do pagamento inválido";
 
-			$this->logging->logSession('getnet', "Dados do pagamento vazio", "warning");
+			Logging::logSession('getnet', "Dados do pagamento vazio", "warning");
 
 			return $ret;
 		}
@@ -291,7 +291,7 @@ class Getnet
 			$d['credit']['save_card_data'] = false;
 			$d['credit']['transaction_type'] = $dados_pagamento['pag_parcelas'] == 1 ? 'FULL' : 'INSTALL_NO_INTEREST';
 			$d['credit']['number_installments'] = $dados_pagamento['pag_parcelas'];
-			$d['credit']['soft_descriptor'] = 'C-lig';
+			$d['credit']['soft_descriptor'] = '';
 
 			$d['credit']['card']['cardholder_name'] = $dados_pagamento['car_nome_impresso'];
 			$d['credit']['card']['security_code'] = $dados_pagamento['car_cod_seg'];
@@ -301,7 +301,7 @@ class Getnet
 		} else if ($dados_pagamento['pag_forma_pagamento'] === 'debito') {
 
 			$d['debit']['cardholder_mobile'] = $dados_pagamento['cli_telefone'];
-			$d['debit']['soft_descriptor'] = 'C-lig';
+			$d['debit']['soft_descriptor'] = '';
 
 			$d['debit']['card']['cardholder_name'] = $dados_pagamento['car_nome_impresso'];
 			$d['debit']['card']['security_code'] = $dados_pagamento['car_cod_seg'];
@@ -360,21 +360,21 @@ class Getnet
 					$ret['msg'] = json_encode($respObj);
 					$ret['req'] = json_encode($payloads);
 
-					$this->logging->logSession('getnet', "Pagamento não processado ({$respObj->status} - {$respObj->reason_message})", "error");
+					Logging::logSession('getnet', "Pagamento não processado ({$respObj->status} - {$respObj->reason_message})", "error");
 				}
 			} else {
 				$ret['status'] = false;
 				$ret['msg'] = json_encode($respObj);
 				$ret['req'] = json_encode($payloads);
 
-				$this->logging->logSession('getnet', "Erro ao processar pagamento no {$forma_pag} ({$respObj->message}).", "error");
+				Logging::logSession('getnet', "Erro ao processar pagamento no {$forma_pag} ({$respObj->message}).", "error");
 			}
 		} else {
 			$ret['status'] = false;
 			$ret['msg'] = "Erro ao processar pagamento";
 			$ret['req'] = json_encode($payloads);
 
-			$this->logging->logSession('getnet', "Erro ao conectar na GETNET", "error");
+			Logging::logSession('getnet', "Erro ao conectar na GETNET", "error");
 		}
 
 		return $ret;
@@ -395,7 +395,7 @@ class Getnet
 			$ret['status'] = false;
 			$ret['msg'] = "Pagamento informado é inválido";
 
-			$this->logging->logSession('getnet', "ID do pagamento vazio", "warning");
+			Logging::logSession('getnet', "ID do pagamento vazio", "warning");
 
 			return $ret;
 		}
@@ -438,19 +438,19 @@ class Getnet
 					$ret['status'] = false;
 					$ret['msg'] = json_encode($respObj);
 
-					$this->logging->logSession('getnet', "Estorno de pagamento não completo ({$respObj->status} - {$respObj->debit_cancel->message})", "info");
+					Logging::logSession('getnet', "Estorno de pagamento não completo ({$respObj->status} - {$respObj->debit_cancel->message})", "info");
 				}
 			} else {
 				$ret['status'] = false;
 				$ret['msg'] = json_encode($respObj);
 
-				$this->logging->logSession('getnet', "Erro ao processar o estorno do pagamento ({$respObj->message}).", "error");
+				Logging::logSession('getnet', "Erro ao processar o estorno do pagamento ({$respObj->message}).", "error");
 			}
 		} else {
 			$ret['status'] = false;
 			$ret['msg'] = "Erro ao processar estorno";
 
-			$this->logging->logSession('getnet', "Erro ao conectar na GETNET", "error");
+			Logging::logSession('getnet', "Erro ao conectar na GETNET", "error");
 		}
 
 		return $ret;
