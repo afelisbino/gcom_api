@@ -486,13 +486,13 @@ if (!function_exists('mascara_doc')) :
     function mascara_doc($doc)
     {
         if (strlen($doc) == 11) :
-            return substr_replace($doc, '******', 3, 6);
+            return substr_replace($doc, '.***.***-', 3, 6);
         //return '***'.substr($doc, 3, -5).'*****';
         //return strrev(preg_replace('/\d/', '*',  strrev($doc), 8));
         endif;
 
         if (strlen($doc) > 11) :
-            return substr_replace($doc, '*********', 3, 9);
+            return substr_replace($doc, '.***.***/****-', 2, 10);
         //return '**'.substr($doc, 2, -6).'******';
         //return strrev(preg_replace('/\d/', '*',  strrev($doc), 10));
         endif;
@@ -502,7 +502,7 @@ endif;
 if (!function_exists('mascara_cartao')) :
     function mascara_cartao($card)
     {
-        return substr_replace($card, '********', 4, 8);
+        return substr_replace($card, '********', 2, 8);
         //return '************'.substr($card, 12);
         //return strrev(preg_replace('/\d/', '*',  strrev($card), 12));
     }

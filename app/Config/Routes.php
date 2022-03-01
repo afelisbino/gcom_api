@@ -155,14 +155,6 @@ $routes->group('api', function ($routes) {
 	});
 
 	$routes->group('v2', ['namespace' => 'App\Api\v2'], function ($routes) {
-		$routes->group('product', function ($routes) {
-			$routes->get('list', 'Produto::getProducts');
-		});
-
-		$routes->group('categories', function ($routes) {
-			$routes->get('list', 'Categoria::getCategories');
-		});
-
 		$routes->group('sale', function ($routes) {
 			$routes->group('bag', function ($routes) {
 				$routes->get('list', "Sacola::index", ['filter' => 'auth_system']);
@@ -203,6 +195,15 @@ $routes->group('api', function ($routes) {
 			$routes->group('search', function ($routes) {
 				$routes->get('barcode', 'Estoque::searchProductCodBarra', ['filter' => 'auth_system']);
 			});
+		});
+	});
+
+	$routes->group('v3', ['namespace' => 'App\Api\v3'], function ($routes) {
+		$routes->group('client', function ($routes) {
+			$routes->post('new', 'Cliente::newClient', ['filter' => 'auth_system']);
+			$routes->get('get', 'Cliente::getClient', ['filter' => 'auth_system']);
+			$routes->get('list', 'Cliente::getAllClient', ['filter' => 'auth_system']);
+			
 		});
 	});
 

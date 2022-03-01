@@ -2,38 +2,62 @@
 
 namespace App\Models;
 
-use App\Libraries\Logging;
-use App\Libraries\Uuid;
-use CodeIgniter\Model;
+class EmpresaModel{
 
-class EmpresaModel extends Model
-{
+    private $emp_nome;
+    private $emp_id;
+    private $emp_ativo;
+    private $emp_doc;
+    private $emp_key;
 
-    protected $table = "empresa";
-    protected $primaryKey = "emp_id";
-    protected $allowedFields = ['emp_doc', 'emp_nome', 'emp_ativo', 'emp_key'];
-    protected $returnType = 'array';
+    public function __construct($emp_id = null, $emp_nome = null, $emp_ativo = null, $emp_key = null, $emp_doc = null){
+        helper('functions_helpers');
 
-    public function getCompany(array $where)
-    {
-        $this->where($where);
-        return $this->get()->getRow();
+        $this->emp_id = $emp_id;
+        $this->emp_nome = $emp_nome;
+        $this->emp_doc = $emp_doc;
+        $this->emp_ativo = $emp_ativo;
+        $this->emp_key = $emp_key;
+
     }
 
-    public function saveCompany($emp_doc, $emp_nome)
-    {
-        $uuidLib = new Uuid();
+    protected function setEmpId(int $emp_id):void{
+        $this->emp_id = $emp_id;
+    }
 
-        $insert['emp_doc'] = $emp_doc;
-        $insert['emp_nome'] = $emp_nome;
-        $insert['emp_status'] = 1;
-        $insert['emp_key'] = $uuidLib::v4();
+    protected function setEmpNome(string $emp_nome):void{
+        $this->emp_nome = $emp_nome;
+    }
 
-        if ($this->save($insert)) {
-            return ['status' => true, 'msg' => 'Empresa criada com sucesso!', 'key' => $insert['emp_key']];
-        } else {
-            Logging::logSession('company', "Falha ao cadastrar {$emp_nome}: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
-            return ['status' => false, 'msg' => 'Falha ao cadastrar empresa'];
-        }
+    protected function setEmpAtivo(int $emp_ativo):void{
+        $this->emp_ativo = $emp_ativo;
+    }
+
+    protected function setEmpDoc(string $emp_doc):void{
+        $this->emp_doc = Cryptography('encrypt', $emp_doc);
+    }
+
+    protected function setEmpKey(string $emp_key):void{
+        $this->emp_key = $emp_key;
+    }
+
+    public function getEmpId():int{
+        return $this->emp_id;
+    }
+
+    public function getEmpNome():string{
+        return $this->emp_nome;
+    }
+
+    public function getEmpAtivo():bool{
+        return $this->emp_ativo;
+    }
+
+    public function getEmpDoc():string{
+        return Cryptography('decrypt', $this->emp_doc);
+    }
+
+    public function getEmpKey():string{
+        return $this->emp_key;
     }
 }
