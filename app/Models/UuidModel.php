@@ -2,35 +2,50 @@
 
 namespace App\Models;
 
-use App\Libraries\Logging;
 use App\Libraries\Uuid;
-use CodeIgniter\Model;
+use App\Models\Entities\UuidEntitiesModel;
 
-class UuidModel extends Model
-{
-    protected $table = 'uuid';
-    protected $primaryKey = 'uuid_id';
-    protected $allowedFields = ['uuid_chave'];
-    protected $returntype = 'array';
+class UuidModel {
 
-    public function createKeyUser()
-    {
+    private $uuid_id;
+    private $uuid_chave;
 
-        $keyUser = null;
+    public function __construct(int $uuid_id = null, string $uuid_chave = null){
 
-        do {
-            $keyUser = Uuid::v4();
-            $keyCheck = $this->where(['uuid_chave' => $keyUser])->get()->getRow();
-        } while (!empty($keyCheck));
+        $this->uuid_id = $uuid_id;
+        $this->uuid_chave = $uuid_chave;
+    }
 
-        $insert['uuid_chave'] = $keyUser;
+    protected function setUuidId(int $uuid):void{
+        $this->uuid_id = $uuid;
+    }
 
-        if ($this->save($insert)) {
-            Logging::logSession('uuid', "Token de acesso cadastrado com sucesso - ({$_SERVER['REMOTE_ADDR']})", 'info');
-            return ['status' => true, 'uuid_chave' => $keyUser, 'uuid_id' => $this->getInsertId()];
-        } else {
-            Logging::logSession('uuid', "Erro ao criar token de acesso: {$this->errors()} - ({$_SERVER['REMOTE_ADDR']})", 'error');
-            return ['status' => false, 'msg' => 'Erro ao salvar chave de usuario'];
-        }
+    protected function setUuidChave(string $uuid_chave):void{
+        $this->uuid_chave = $uuid_chave;
+    }
+
+    public function getUuidChave():string{
+        return $this->uuid_chave;
+    }
+
+    public function getUuidId():int{
+        return $this->uuid_id;
+    }
+
+    private function geraNovaChave():void{
+        $this->uuid_chave = Uuid::v4();
+    }
+
+    public function validaChave():bool{
+        return Uuid::is_valid($this->getUuidChave());
+    }
+
+    public function salvaChave():UuidModel{
+
+        $entitieUuid = new UuidEntitiesModel();
+
+        $this->geraNovaChave();
+
+        return $entitieUuid->newUuid($this->getUuidChave());
     }
 }
