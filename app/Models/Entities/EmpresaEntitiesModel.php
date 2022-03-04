@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Entities;
 
 use App\Libraries\Logging;
 use App\Libraries\Uuid;
 use CodeIgniter\Model;
 
-class EmpresaModel extends Model
+class EmpresaEntitiesModel extends Model
 {
 
     protected $table = "empresa";
