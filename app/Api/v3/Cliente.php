@@ -2,9 +2,10 @@
 
 namespace App\Api\v3;
 
+use App\Libraries\Uuid;
 use App\Models\ClienteModel;
-use App\Models\PessoaBancoModel;
 use App\Models\SistemaModel;
+use App\Models\UuidModel;
 use CodeIgniter\RESTful\ResourceController;
 use Config\Services;
 
@@ -12,30 +13,22 @@ class Cliente extends ResourceController{
 
     protected $format = 'json';
 
-    private $pessoaBanco;
     private $recuperaSistema;
 
     public function __construct(){
         $sistema = new SistemaModel();
         $this->recuperaSistema = $sistema->getSistema(Services::request()->getHeaderLine("Access-Token"));
-
-        $this->pessoaBanco = new PessoaBancoModel();
     }
 
     public function newClient(){
         $dados = $this->request->getPost();
 
-        $novoCliente = new ClienteModel();
+        $novoCliente = new ClienteModel(null, $dados['pes_nome'], $dados['pes_doc'], null, $this->recuperaSistema->emp_id);
 
-        $cliente = $novoCliente->novoCliente($dados['pes_nome'], $dados['pes_doc'], $this->recuperaSistema->emp_id);
+        $cliente = $novoCliente->salvarCliente($novoCliente);
 
         if($cliente['status']){
-            if($this->pessoaBanco->salvarCliente($novoCliente)){
-                return $this->respondCreated(['status' => true, 'msg' => "Cliente salvo com sucesso!"]);
-            }
-            else{
-                return $this->respond(['status' => false, 'msg' => "Falha ao salvar novo cliente!"], 200, "Error");
-            }
+            return $this->respondCreated($cliente);
         }
         else{
             return $this->respond($cliente, 200, "Error");
@@ -47,9 +40,11 @@ class Cliente extends ResourceController{
 
         $dados = $this->request->getGet();
 
-        $where = ['pes_doc' => Cryptography('encrypt', $dados['pes_doc']), 'emp_id' => $this->recuperaSistema->emp_id];
+        $filtros = ['pes_doc' => $dados['pes_doc'], 'emp_id' => $this->recuperaSistema->emp_id];
 
-        $recuperaCliente = $this->pessoaBanco->buscarPessoa($where);
+        $cliente = new ClienteModel();
+
+        $recuperaCliente = $cliente->buscarCliente($filtros);
 
         if(!empty($recuperaCliente)){
 
@@ -68,24 +63,10 @@ class Cliente extends ResourceController{
 
         $where = ['pes_doc is not ' => null, 'emp_id' => $this->recuperaSistema->emp_id];
 
-        $recuperaCliente = $this->pessoaBanco->listarPessoa($where);
+        $cliente = new ClienteModel();
 
-        if(!empty($recuperaCliente)){
+        $recuperaCliente = $cliente->listarCliente($where);
 
-            $resp = [];
-            $l = 0;
-
-            foreach($recuperaCliente as $cliente){
-                $resp[$l]['pes_nome'] = Cryptography('decrypt', $cliente->getPesNome());
-                $resp[$l]['pes_doc'] = mascara_doc(cleanDoc(Cryptography('decrypt', $cliente->getPesDoc())));
-
-                $l++;
-            }
-
-            return $this->respond($resp, 200, 'Sucesso');
-        }
-        else{
-            return $this->respond(['status' => false, 'msg' => "Nenhum cliente encontrado"], 200, 'Sucesso');
-        }
+        return $this->respond($recuperaCliente, 200, 'Sucesso');
     }
 }

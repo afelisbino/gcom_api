@@ -1,21 +1,23 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Entities;
 
+use App\Models\ClienteModel;
 use CodeIgniter\Model;
 
-class PessoaBancoModel extends Model{
+class PessoaEntitiesModel extends Model{
     protected $table = "pessoa";
     protected $primaryKey = "pes_id";
-    protected $allowedFields = ['pes_nome', 'pes_doc', 'pes_tipo', 'emp_id'];
+    protected $allowedFields = [
+        'pes_nome', 
+        'pes_doc', 
+        'pes_tipo', 
+        'emp_id'
+    ];
+    
     protected $returnType = 'array';
 
-    public function getPessoa(array $where = []){
-        $this->where($where);
-        return $this->get()->getRow();
-    }
-
-    public function salvarCliente(ClienteModel $cliente){
+    public function newPeople(ClienteModel $cliente):bool{
 
         $pessoa['pes_nome'] = $cliente->getPesNome();
         $pessoa['pes_doc'] = $cliente->getPesDoc();
@@ -25,15 +27,21 @@ class PessoaBancoModel extends Model{
         return $this->save($pessoa);
     }
 
-    public function buscarPessoa(array $where):ClienteModel{
+    public function getPeople(array $where):ClienteModel{
+
         $this->where($where);
 
         $result = $this->get()->getRow();
 
-        return new ClienteModel($result->pes_id, $result->pes_nome, $result->pes_doc, $result->pes_tipo, $result->emp_id);
+        if (empty($result)) {
+            return new ClienteModel();
+        }
+        else{
+            return new ClienteModel($result->pes_id, $result->pes_nome, $result->pes_doc, $result->pes_tipo, $result->emp_id);
+        }
     }
 
-    public function listarPessoa(array $where = []):array{
+    public function listPeople(array $where = []):array{
         $this->where($where);
 
         $result = $this->get()->getResultArray();
