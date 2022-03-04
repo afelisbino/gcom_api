@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Entities;
+namespace App\Entities;
 
 use App\Libraries\Logging;
 use App\Libraries\Uuid;

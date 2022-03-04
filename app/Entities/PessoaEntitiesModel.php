@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models\Entities;
+namespace App\Entities;
 
 use App\Models\ClienteModel;
+use App\Models\EmpresaModel;
 use CodeIgniter\Model;
 
 class PessoaEntitiesModel extends Model{
@@ -17,12 +18,12 @@ class PessoaEntitiesModel extends Model{
     
     protected $returnType = 'array';
 
-    public function newPeople(ClienteModel $cliente):bool{
+    public function newPeople(ClienteModel $cliente, EmpresaModel $empresa):bool{
 
         $pessoa['pes_nome'] = $cliente->getPesNome();
         $pessoa['pes_doc'] = $cliente->getPesDoc();
         $pessoa['pes_tipo'] = $cliente->getPesTipo();
-        $pessoa['emp_id'] = $cliente->getEmpId();
+        $pessoa['emp_id'] = $empresa->getEmpId();
 
         return $this->save($pessoa);
     }

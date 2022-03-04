@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Entities;
+namespace App\Entities;
 
 use App\Models\EnderecoModel;
 use CodeIgniter\Model;
