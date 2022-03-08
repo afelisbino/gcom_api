@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Entities;
+namespace App\Models;
 
 use App\Models\EnderecoModel;
 use CodeIgniter\Model;
 
-class EnderecoPessoaEntitiesModel extends Model{
+class EnderecoPessoaModel extends Model{
 
     protected $table = "endereco_pessoa";
     protected $primaryKey = "end_id";

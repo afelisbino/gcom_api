@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Entities\Pessoa;
 
-use App\Models\Entities\PessoaEntitiesModel;
+use App\Entities\Empresa\Empresa;
+use App\Models\PessoaModel;
 
-class ClienteModel extends PessoaModel {    
+class Cliente extends Pessoa {    
 
     public function __construct($pes_id = null, $pes_nome = null, $pes_doc = null, $pes_tipo = null, $emp_id = null, $emp_nome = null, $emp_ativo = null, $emp_key = null, $emp_doc = null){
 
@@ -13,7 +14,7 @@ class ClienteModel extends PessoaModel {
         helper('functions_helpers');
     }
 
-    public function salvarCliente(ClienteModel $cliente):array{
+    public function salvarCliente(Cliente $cliente, Empresa $empresa):array{
 
         if(strlen(cleanDoc($cliente->getPesDoc())) == 11){
             if(validateCPF(cleanDoc($cliente->getPesDoc()))){
@@ -38,7 +39,7 @@ class ClienteModel extends PessoaModel {
         $cliente->setPesNome($cliente->getPesNome());
         $cliente->setPesDoc($cliente->getPesDoc());
 
-        $entitieCliente = new PessoaEntitiesModel();
+        $entitieCliente = new PessoaModel();
 
         $verificaClienteExistente = $entitieCliente->getPeople(['pes_doc' => $cliente->getPesDoc()]);
 
@@ -46,7 +47,7 @@ class ClienteModel extends PessoaModel {
             return ['status' => false, 'msg' => 'Pessoa já existe'];
         }
 
-        $salvaCliente = $entitieCliente->newPeople($cliente);
+        $salvaCliente = $entitieCliente->newPeople($cliente, $empresa);
         
         if($salvaCliente){
             return ['status' => true, 'msg' => 'Cliente salvo com sucesso!'];
@@ -56,7 +57,7 @@ class ClienteModel extends PessoaModel {
         }    
     }
 
-    public function buscarCliente(array $filtros = []):ClienteModel{
+    public function buscarCliente(array $filtros = []):Cliente{
 
         if(isset($filtros['pes_doc']) && !empty($filtros['pes_doc'])){
             $where['pes_doc'] = Cryptography('encrypt', $filtros['pes_doc']);
@@ -67,7 +68,7 @@ class ClienteModel extends PessoaModel {
         
         $where['emp_id'] = $filtros['emp_id'];
 
-        $entitieCliente = new PessoaEntitiesModel();
+        $entitieCliente = new PessoaModel();
 
         $recuperaCliente = $entitieCliente->getPeople($where);
 
@@ -76,7 +77,7 @@ class ClienteModel extends PessoaModel {
 
     public function listarCliente(array $where = []):array{
           
-        $entitieCliente = new PessoaEntitiesModel();
+        $entitieCliente = new PessoaModel();
 
         $recuperaListCliente = $entitieCliente->listPeople($where);
 

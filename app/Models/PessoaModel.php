@@ -2,52 +2,60 @@
 
 namespace App\Models;
 
-class PessoaModel{
+use App\Entities\Empresa\Empresa;
+use App\Entities\Pessoa\Cliente;
+use CodeIgniter\Model;
 
-    private $pes_id;
-    private $pes_nome;
-    private $pes_doc;
-    private $pes_tipo;
+class PessoaModel extends Model{
+    protected $table = "pessoa";
+    protected $primaryKey = "pes_id";
+    protected $allowedFields = [
+        'pes_nome', 
+        'pes_doc', 
+        'pes_tipo', 
+        'emp_id'
+    ];
+    
+    protected $returnType = 'array';
 
-    public function __construct($pes_id = null, $pes_nome = null, $pes_doc = null, $pes_tipo = null){
+    public function newPeople(Cliente $cliente, Empresa $empresa):bool{
 
-        $this->pes_id = $pes_id;
-        $this->pes_nome = $pes_nome;
-        $this->pes_doc = $pes_doc;
-        $this->pes_tipo = $pes_tipo;
+        $pessoa['pes_nome'] = $cliente->getPesNome();
+        $pessoa['pes_doc'] = $cliente->getPesDoc();
+        $pessoa['pes_tipo'] = $cliente->getPesTipo();
+        $pessoa['emp_id'] = $empresa->getEmpId();
 
-        helper('functions_helpers');
+        return $this->save($pessoa);
     }
 
-    protected function setPesId(int $pes_id):void{
-        $this->pes_id = $pes_id;
+    public function getPeople(array $where):Cliente{
+
+        $this->where($where);
+
+        $result = $this->get()->getRow();
+
+        if (empty($result)) {
+            return new Cliente();
+        }
+        else{
+            return new Cliente($result->pes_id, $result->pes_nome, $result->pes_doc, $result->pes_tipo, $result->emp_id);
+        }
     }
 
-    protected function setPesNome(string $pes_nome):void{
-        $this->pes_nome = Cryptography('encrypt', $pes_nome);
-    }
+    public function listPeople(array $where = []):array{
+        $this->where($where);
 
-    protected function setPesDoc(string $pes_doc):void{
-        $this->pes_doc = Cryptography('encrypt', $pes_doc);
-    }
+        $result = $this->get()->getResultArray();
 
-    protected function setPesTipo(string $pes_tipo):void{
-        $this->pes_tipo = $pes_tipo;
-    }
+        $ret = [];
+        $l = 0;
 
-    public function getPesId(){
-        return $this->pes_id;
-    }
+        foreach ($result as $pessoa){
+            $ret[$l] = new Cliente($pessoa['pes_id'], $pessoa['pes_nome'], $pessoa['pes_doc'], $pessoa['pes_tipo'], $pessoa['emp_id']);
 
-    public function getPesNome(){
-        return $this->pes_nome;
-    }
+            $l++;
+        }
 
-    public function getPesDoc(){
-        return $this->pes_doc;
-    }
-
-    public function getPesTipo(){
-        return $this->pes_tipo;
+        return $ret;
     }
 }
