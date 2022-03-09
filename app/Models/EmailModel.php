@@ -33,9 +33,10 @@ class EmailModel extends Model{
         return $this->delete($eml_id, true);
     }
 
-    public function getEmail(int $eml_id):Email{
+    public function getEmail(array $where):Email{
 
-        $this->where('eml_id', $eml_id);
+        $this->join('email_pessoa', 'email_pessoa.eml_id = email.eml_id', 'left');
+        $this->where($where);
         
         $result = $this->get()->getRow();
 

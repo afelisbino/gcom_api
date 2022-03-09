@@ -91,7 +91,7 @@ class Email
     public function buscarEmail(int $eml_id):Email{
         $emailModel = new EmailModel();
 
-        return $emailModel->getEmail($eml_id);
+        return $emailModel->getEmail(['eml_id' => $eml_id]);
     }
 
     public function listarEmail(int $pes_id):array{
