@@ -3,22 +3,23 @@
 namespace App\Entities\Pessoa;
 
 use App\Entities\Empresa\Empresa;
+use App\Entities\Usuario\UsuarioCliente;
 use App\Models\PessoaModel;
 
 class Cliente extends Pessoa {    
 
-    public function __construct($pes_id = null, $pes_nome = null, $pes_doc = null, $pes_tipo = null, $emp_id = null, $emp_nome = null, $emp_ativo = null, $emp_key = null, $emp_doc = null){
+    public function __construct(int $pes_id = null, string $pes_nome = null, string $pes_doc = null, string $pes_tipo = null){
 
-        parent::__construct($pes_id = null, $pes_nome = null, $pes_doc = null, $pes_tipo = null, $emp_id = null, $emp_nome = null, $emp_ativo = null, $emp_key = null, $emp_doc = null);
+        parent::__construct($pes_id, $pes_nome, $pes_doc, $pes_tipo);
 
         helper('functions_helpers');
     }
 
-    public function salvarCliente(Cliente $cliente, Empresa $empresa):array{
+    public function salvarCliente(Pessoa $cliente, Empresa $empresa, UsuarioCliente $usuarioCliente):array{
 
         if(strlen(cleanDoc($cliente->getPesDoc())) == 11){
             if(validateCPF(cleanDoc($cliente->getPesDoc()))){
-                $cliente->setPesTipo('pf');
+                $this->setPesTipo('pf');
             }
             else{
                 return ['status' => false, 'msg' => "Documento inválido"];
@@ -26,7 +27,7 @@ class Cliente extends Pessoa {
         }
         else if(strlen(cleanDoc($cliente->getPesDoc())) > 11){
             if(validaCnpj(cleanDoc($cliente->getPesDoc()))){
-                $cliente->setPesTipo('pj');
+                $this->setPesTipo('pj');
             }
             else{
                 return ['status' => false, 'msg' => "Documento inválido"];
@@ -36,21 +37,31 @@ class Cliente extends Pessoa {
             return ['status' => false, 'msg' => "Documento incorreto"];
         }
 
-        $cliente->setPesNome($cliente->getPesNome());
-        $cliente->setPesDoc($cliente->getPesDoc());
+        $this->setPesNome($cliente->getPesNome());
+        $this->setPesDoc($cliente->getPesDoc());
 
-        $entitieCliente = new PessoaModel();
+        $clienteModel = new PessoaModel();
 
-        $verificaClienteExistente = $entitieCliente->getPeople(['pes_doc' => $cliente->getPesDoc()]);
+        $verificaClienteExistente = $clienteModel->getPeople(['pes_doc' => $this->getPesDoc()]);
 
         if(!empty($verificaClienteExistente->getPesId())){
             return ['status' => false, 'msg' => 'Pessoa já existe'];
         }
 
-        $salvaCliente = $entitieCliente->newPeople($cliente, $empresa);
+        $salvaCliente = $clienteModel->newPeople($this, $empresa);
         
         if($salvaCliente){
-            return ['status' => true, 'msg' => 'Cliente salvo com sucesso!'];
+            
+            $usuarioClienteEntitie = new UsuarioCliente();
+
+            $salvaNovoUsuario = $usuarioClienteEntitie->salvarUsuario($usuarioCliente, $clienteModel->getInsertID(), $empresa->getEmpId());
+
+            if($salvaNovoUsuario['status']){
+                return ['status' => true, 'msg' => 'Cliente salvo com sucesso!'];
+            }
+            else{
+                return $salvaNovoUsuario;
+            }
         }
         else{
             return ['status' => false, 'msg' => "Falha ao salvar novo cliente"];

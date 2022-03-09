@@ -9,7 +9,7 @@ class Pessoa{
     private $pes_doc;
     private $pes_tipo;
 
-    public function __construct($pes_id = null, $pes_nome = null, $pes_doc = null, $pes_tipo = null){
+    public function __construct(int $pes_id = null, string $pes_nome = null, string $pes_doc = null, string $pes_tipo = null){
 
         $this->pes_id = $pes_id;
         $this->pes_nome = $pes_nome;
@@ -19,19 +19,19 @@ class Pessoa{
         helper('functions_helpers');
     }
 
-    protected function setPesId(int $pes_id):void{
+    public function setPesId(int $pes_id):void{
         $this->pes_id = $pes_id;
     }
 
-    protected function setPesNome(string $pes_nome):void{
+    public function setPesNome(string $pes_nome):void{
         $this->pes_nome = Cryptography('encrypt', $pes_nome);
     }
 
-    protected function setPesDoc(string $pes_doc):void{
+    public function setPesDoc(string $pes_doc):void{
         $this->pes_doc = Cryptography('encrypt', $pes_doc);
     }
 
-    protected function setPesTipo(string $pes_tipo):void{
+    public function setPesTipo(string $pes_tipo):void{
         $this->pes_tipo = $pes_tipo;
     }
 

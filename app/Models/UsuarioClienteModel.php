@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Models\UuidModel;
+use App\Entities\Usuario\UsuarioCliente;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Model;
-
 class UsuarioClienteModel extends Model{
 
     protected $table = "usuario_cliente";
@@ -12,64 +12,70 @@ class UsuarioClienteModel extends Model{
     protected $allowedFields = ['ucl_usuario', 'ucl_senha', 'uuid_id', 'emp_id', 'pes_id'];
     protected $returnType = 'array';
 
-    private $uuid;
+    public function getUserEmail(array $where):UsuarioCliente{
+        $this->join('uuid', 'usuario_cliente.uuid_id = uuid.uuid_id', 'inner');
+        $this->join('pessoa', 'pessoa.pes_id = usuario_cliente.pes_id', 'left');
+        $this->join('email_pessoa', 'email_pessoa.pes_id = pessoa.pes_id', 'inner');
+        $this->join('email', 'email.eml_id = email_pessoa.eml_id', 'left');
 
-    public function getUser(array $where){
-        $this->join('uuid', 'usuario_cliente.uuid_id = uuid.uuid_id', 'left');
         $this->where($where);
-        return $this->get()->getRow();
-    }
-
-    public function getAllUsers(array $where){
-        $this->where($where);
-        return $this->get()->getResultArray();
-    }
-
-    public function saveUser($ucl_usuario, $ucl_senha, $emp_id, $pes_id) {
         
-        $userObj = $this->where(['ucl_usuario' => $ucl_usuario])->get()->getRow();
+        $result = $this->get()->getRow();
+
+        if(empty($result)){
+            return new UsuarioCliente();
+        }
+        else{
+            return new UsuarioCliente(
+                $result->ucl_id,
+                $result->ucl_usuario
+            );
+        }
+    }
+
+    public function newUser(UsuarioCliente $usuarioCliente, $emp_id, $uuid_id, $pes_id):bool{
+        
+        $userObj = $this->where(['ucl_usuario' => $usuarioCliente->getUsuNome(), 'pes_id' => $pes_id])->get()->getRow();
 
         if(!empty($userObj)){
-            return ['status' => false, 'msg' => 'Usuario já no sistema, tente outro usuario!'];
+            return ['status' => false, 'msg' => 'Usuario já existe'];
         }
 
-        $this->uuid = new UuidModel();
-        
-        $keyUser = $this->uuid->createKeyUser();
-
-        $insert['ucl_usuario'] = $ucl_usuario;
-        $insert['ucl_senha'] = md5($ucl_senha);
+        $insert['ucl_usuario'] = $usuarioCliente->getUsuNome();
+        $insert['ucl_senha'] = $usuarioCliente->getUsuSenha();
         $insert['pes_id'] = $pes_id;
         $insert['emp_id'] = $emp_id;
-        $insert['uuid_id'] = $keyUser['uuid_id'];
+        $insert['uuid_id'] = $uuid_id;
 
-        if($this->save($insert)){
-            return ['status' => true, 'msg' => 'Usuario salvo com sucesso!', 'key' => $keyUser['uuid_chave']];
-        }
-        else{
-            return ['status' => false, 'msg' => 'Erro ao salvar novo usuario, tente novamente!'];
-        }        
+        return $this->save($insert);    
     }
 
-    public function loginUser($emp_id, $ucl_usuario, $ucl_senha){
+    public function authenticateUser($emp_id, UsuarioCliente $usuarioCliente):bool{
         $this->join('uuid', 'usuario_cliente.uuid_id = uuid.uuid_id', 'left');
-        $this->where('ucl_usuario', $ucl_usuario);
-        $this->where('ucl_senha', md5($ucl_senha));
+        $this->join('pessoa', 'pessoa.pes_id = usuario_cliente.pes_id', 'left');
+        $this->where('ucl_usuario', $usuarioCliente->getUsuNome());
+        $this->where('ucl_senha', $usuarioCliente->getUsuSenha());
         $this->where('emp_id', $emp_id);
 
-        return $this->get()->getRow();
-    }
+        $recuperaUsuario = $this->get()->getRow();
 
-    public function updatePassUser($ucl_id, $ucl_senha){
-        
-        $update['ucl_id'] = $ucl_id;
-        $update['ucl_senha'] = md5($ucl_senha);
-        
-        if($this->save($update)){
-            return ['status' => true, 'msg' => 'Usuario alterado com sucesso!'];
+        if(empty($recuperaUsuario)){
+            return false;
         }
         else{
-            return ['status' => false, 'msg' => 'Erro ao alterar usuario, tente novamente!'];
-        }  
+            if(!Services::session()->has('usuarioCliente')){
+                Services::session()->set('usuarioCliente', $recuperaUsuario);
+            }
+
+            return true;
+        }
+    }
+
+    public function updatePassword(UsuarioCliente $usuarioCliente):bool{
+        
+        $update['ucl_id'] = $usuarioCliente->getUsuId();
+        $update['ucl_senha'] = $usuarioCliente->getUsuSenha();
+        
+        return $this->save($update);
     }
 }
