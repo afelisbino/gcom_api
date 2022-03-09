@@ -2,13 +2,12 @@
 
 namespace App\Api\v3;
 
-use App\Libraries\Uuid;
-use App\Models\ClienteModel;
-use App\Models\SistemaModel;
-use App\Models\UuidModel;
+use App\Entities\Empresa\Empresa;
+use App\Entities\Pessoa\Cliente as PessoaCliente;
+use App\Entities\Usuario\UsuarioCliente;
+use App\Models\PessoaModel;
+use CodeIgniter\Config\Services;
 use CodeIgniter\RESTful\ResourceController;
-use Config\Services;
-
 class Cliente extends ResourceController{
 
     protected $format = 'json';
@@ -16,16 +15,32 @@ class Cliente extends ResourceController{
     private $recuperaSistema;
 
     public function __construct(){
-        $sistema = new SistemaModel();
-        $this->recuperaSistema = $sistema->getSistema(Services::request()->getHeaderLine("Access-Token"));
+        $this->recuperaSistema = Services::session()->get('sistema');
+
+        helper('functions_helpers');
     }
 
     public function newClient(){
         $dados = $this->request->getPost();
 
-        $novoCliente = new ClienteModel(null, $dados['pes_nome'], $dados['pes_doc'], null, $this->recuperaSistema->emp_id);
+        if(empty($dados['pes_nome']) || !isset($dados['pes_nome'])){
+            $this->respond(['status' => false, 'msg' => "Informar o nome do cliente!"], 200, "Error");
+        }
+        else if(empty($dados['pes_doc']) || !isset($dados['pes_doc'])){
+            $this->respond(['status' => false, 'msg' => "Informar o documento do cliente!"], 200, "Error");
+        }
+        else if(empty($dados['usu_nome']) || !isset($dados['usu_nome'])){
+            $this->respond(['status' => false, 'msg' => "Informar o usuario para o login!"], 200, "Error");
+        }
+        else if(empty($dados['usu_senha']) || !isset($dados['usu_senha'])){
+            $this->respond(['status' => false, 'msg' => "Informar a senha para login!"], 200, "Error");
+        }
 
-        $cliente = $novoCliente->salvarCliente($novoCliente);
+        $novoCliente = new PessoaCliente(null, $dados['pes_nome'], $dados['pes_doc'], null);
+        $empresa = new Empresa($this->recuperaSistema->emp_id, $this->recuperaSistema->emp_nome, $this->recuperaSistema->emp_ativo, $this->recuperaSistema->emp_key, $this->recuperaSistema->emp_doc);
+        $usuarioCliente = new UsuarioCliente(null, $dados['usu_nome'], $dados['usu_senha']);
+
+        $cliente = $novoCliente->salvarCliente($novoCliente, $empresa, $usuarioCliente);
 
         if($cliente['status']){
             return $this->respondCreated($cliente);
@@ -36,15 +51,18 @@ class Cliente extends ResourceController{
     }
 
     public function getClient(){
-        helper('functions_helpers');
-
+       
         $dados = $this->request->getGet();
 
-        $filtros = ['pes_doc' => $dados['pes_doc'], 'emp_id' => $this->recuperaSistema->emp_id];
+        if(empty($dados['pes_doc']) || !isset($dados['pes_doc'])){
+            return $this->respond(['status' => false, 'msg' => "Informa o documento do cliente"], '200', 'Error');
+        }
 
-        $cliente = new ClienteModel();
+        $filtros = ['pes_doc' => Cryptography('encrypt', $dados['pes_doc']), 'emp_id' => $this->recuperaSistema->emp_id];
 
-        $recuperaCliente = $cliente->buscarCliente($filtros);
+        $clienteModel = new PessoaModel();
+
+        $recuperaCliente = $clienteModel->getPeople($filtros);
 
         if(!empty($recuperaCliente)){
 
@@ -59,14 +77,30 @@ class Cliente extends ResourceController{
     }
 
     public function getAllClient(){
-        helper('functions_helpers');
-
         $where = ['pes_doc is not ' => null, 'emp_id' => $this->recuperaSistema->emp_id];
 
-        $cliente = new ClienteModel();
+        $clienteModel = new PessoaModel();
 
-        $recuperaCliente = $cliente->listarCliente($where);
+        $recuperaCliente = $clienteModel->listPeople($where);
 
-        return $this->respond($recuperaCliente, 200, 'Sucesso');
+        $resp = [];
+
+        if(!empty($recuperaCliente)){
+            $resp['status'] = true;
+            $l = 0;
+
+            foreach($recuperaCliente as $cliente){
+                $resp['data'][$l]['Nome'] = Cryptography('decrypt', $cliente->getPesNome());
+                $resp['data'][$l]['Doc'] = mascara_doc(cleanDoc(Cryptography('decrypt', $cliente->getPesDoc())));
+
+                $l++;
+            }
+        }
+        else{
+            $resp['status'] = false;
+            $resp['msg'] = "Nenhum cliente encontrado";
+        }
+        
+        return $this->respond($resp, 200, 'Sucesso');
     }
 }
