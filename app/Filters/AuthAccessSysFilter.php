@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use App\Models\SistemaModel;
+use CodeIgniter\Config\Services;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Filters\FilterInterface;
@@ -22,14 +23,16 @@ class AuthAccessSysFilter implements FilterInterface
             return $response;
         }
         else{
-            $sistema = new SistemaModel();
+            if(!Services::session()->has('sistena')){
+                $sistema = new SistemaModel();
 
-            if(!$sistema->validarTokenAcesso($requestService->getHeaderLine('Access-Token'))){
+                if(!$sistema->validarTokenAcesso($requestService->getHeaderLine('Access-Token'))){
                 
-                $response->setStatusCode(401);
-                $response->setJson(['status' => false, 'msg' => 'Token de acesso invalido!']);
-    
-                return $response;
+                    $response->setStatusCode(401);
+                    $response->setJson(['status' => false, 'msg' => 'Token de acesso invalido!']);
+        
+                    return $response;
+                }
             }
         }
     }

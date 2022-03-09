@@ -74,7 +74,13 @@ class SistemaModel extends Model
             return false;
         }
         else{
-            return Uuid::is_valid($accessToken);
+            if(Uuid::is_valid($accessToken)){
+                Services::session()->set('sistema', $recuperaSistema);
+                return true;
+            }
+            else{
+                return false;
+            }
         }
     }
 }
