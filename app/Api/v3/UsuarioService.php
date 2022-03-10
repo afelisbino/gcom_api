@@ -7,7 +7,7 @@ use App\Entities\Usuario\UsuarioCliente;
 use CodeIgniter\Config\Services;
 use CodeIgniter\RESTful\ResourceController;
 
-class Usuario extends ResourceController{
+class UsuarioService extends ResourceController{
 
     protected $format = "json";
 
@@ -19,7 +19,7 @@ class Usuario extends ResourceController{
         helper('functions_helpers');
     }
 
-    public function getAuthorization(){
+    public function getAuth(){
 
         $dados = $this->request->getGet();
 

@@ -8,7 +8,8 @@ use App\Entities\Usuario\UsuarioCliente;
 use App\Models\PessoaModel;
 use CodeIgniter\Config\Services;
 use CodeIgniter\RESTful\ResourceController;
-class Cliente extends ResourceController{
+
+class ClienteService extends ResourceController{
 
     protected $format = 'json';
 
@@ -36,17 +37,17 @@ class Cliente extends ResourceController{
             $this->respond(['status' => false, 'msg' => "Informar a senha para login!"], 200, "Error");
         }
 
-        $novoCliente = new PessoaCliente(null, $dados['pes_nome'], $dados['pes_doc'], null);
+        $clientePessoa = new PessoaCliente(null, $dados['pes_nome'], $dados['pes_doc'], null);
         $empresa = new Empresa($this->recuperaSistema->emp_id, $this->recuperaSistema->emp_nome, $this->recuperaSistema->emp_ativo, $this->recuperaSistema->emp_key, $this->recuperaSistema->emp_doc);
         $usuarioCliente = new UsuarioCliente(null, $dados['usu_nome'], $dados['usu_senha']);
 
-        $cliente = $novoCliente->salvarCliente($novoCliente, $empresa, $usuarioCliente);
+        $salvaCliente = $clientePessoa->salvarCliente($clientePessoa, $empresa, $usuarioCliente);
 
-        if($cliente['status']){
-            return $this->respondCreated($cliente);
+        if($salvaCliente['status']){
+            return $this->respondCreated($salvaCliente);
         }
         else{
-            return $this->respond($cliente, 200, "Error");
+            return $this->respond($salvaCliente, 200, "Error");
         }
     }
 
