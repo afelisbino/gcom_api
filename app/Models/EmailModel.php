@@ -28,9 +28,9 @@ class EmailModel extends Model{
         return $this->save($update);
     }
 
-    public function deleteEmail(int $eml_id):bool{
+    public function deleteEmail(int $eml_id):void{
 
-        return $this->delete($eml_id, true);
+        $this->delete($eml_id, true);
     }
 
     public function getEmail(array $where):Email{
@@ -44,7 +44,7 @@ class EmailModel extends Model{
             return new Email($result->eml_id, $result->eml_email);
         }
         else{
-            return new Email();
+            return new Email(null, null);
         }
     }
 }

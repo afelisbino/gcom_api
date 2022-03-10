@@ -8,8 +8,8 @@ use CodeIgniter\Model;
 class TelefonePessoaModel extends Model{
 
     protected $table = 'telefone_pessoa';
-    protected $primaryKey = 'tel_id';
     protected $allowedFields = [
+        'tel_id',
         'pes_id',
         'uuid_id'
     ];

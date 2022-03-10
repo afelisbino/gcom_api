@@ -10,8 +10,8 @@ use CodeIgniter\Model;
 class EmailPessoaModel extends Model{
 
     protected $table = 'email_pessoa';
-    protected $primaryKey = 'eml_id';
     protected $allowedFields = [
+        'eml_id',
         'pes_id',
         'uuid_id'
     ];
@@ -24,11 +24,8 @@ class EmailPessoaModel extends Model{
         $insert['pes_id'] = $pessoa->getPesId();
         $insert['uuid_id'] = $uuid->getUuidId();
 
-        return $this->save($insert);
-    }
 
-    public function deletePeopleEmail(int $eml_id):bool{
-        return $this->delete($eml_id, true);
+        return $this->save($insert);
     }
 
     public function listPeopleEmail(int $pes_id):array{

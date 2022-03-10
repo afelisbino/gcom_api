@@ -9,7 +9,7 @@ use CodeIgniter\Config\Services;
 
 class UsuarioCliente extends Usuario{
 
-    public function __construct(int $usu_id = null, string $usu_nome = null, string $usu_senha = null)
+    public function __construct($usu_id = null, string $usu_nome = null, string $usu_senha = null)
     {
         parent::__construct($usu_id, $usu_nome, $usu_senha);
 
@@ -42,7 +42,7 @@ class UsuarioCliente extends Usuario{
             return ['status' => false, 'msg' => "Email inválido!"];
         }
 
-        $whereEmailPessoa['eml_email'] = $email->getEmlEmail();
+        $whereEmailPessoa = ['eml_email' => Cryptography('encrypt', $email->getEmlEmail())];
 
         $usuarioClienteModel = new UsuarioClienteModel();
 
@@ -65,7 +65,7 @@ class UsuarioCliente extends Usuario{
 
     public function autenticarUsuario(Usuario $usuario, int $emp_id):array{
         
-        $this->setUsuSenha($usuario->getUsuNome());
+        $this->setUsuSenha($usuario->getUsuSenha());
         $this->setUsuNome($usuario->getUsuNome());
 
         $usuarioClienteModel = new UsuarioClienteModel();
@@ -81,6 +81,8 @@ class UsuarioCliente extends Usuario{
     }
 
     public function encerrarSessao():void{
+        Services::session()->remove('usuarioCliente');
+        Services::session()->remove('sistema');
         Services::session()->destroy();
     }
 }

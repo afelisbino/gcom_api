@@ -8,8 +8,8 @@ use CodeIgniter\Model;
 class EnderecoPessoaModel extends Model{
 
     protected $table = "endereco_pessoa";
-    protected $primaryKey = "end_id";
     protected $allowedFields = [
+        "end_id",
         'uuid_id',
         'pes_id'
     ];

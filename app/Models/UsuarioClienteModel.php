@@ -13,9 +13,7 @@ class UsuarioClienteModel extends Model{
     protected $returnType = 'array';
 
     public function getUserEmail(array $where):UsuarioCliente{
-        $this->join('uuid', 'usuario_cliente.uuid_id = uuid.uuid_id', 'inner');
-        $this->join('pessoa', 'pessoa.pes_id = usuario_cliente.pes_id', 'left');
-        $this->join('email_pessoa', 'email_pessoa.pes_id = pessoa.pes_id', 'inner');
+        $this->join('email_pessoa', 'email_pessoa.uuid_id = usuario_cliente.uuid_id', 'inner');
         $this->join('email', 'email.eml_id = email_pessoa.eml_id', 'left');
 
         $this->where($where);
@@ -55,7 +53,7 @@ class UsuarioClienteModel extends Model{
         $this->join('pessoa', 'pessoa.pes_id = usuario_cliente.pes_id', 'left');
         $this->where('ucl_usuario', $usuarioCliente->getUsuNome());
         $this->where('ucl_senha', $usuarioCliente->getUsuSenha());
-        $this->where('emp_id', $emp_id);
+        $this->where('usuario_cliente.emp_id', $emp_id);
 
         $recuperaUsuario = $this->get()->getRow();
 

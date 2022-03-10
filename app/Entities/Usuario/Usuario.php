@@ -10,14 +10,14 @@ abstract class Usuario{
     private $usu_nome;
     private $usu_senha;
 
-    public function __construct(int $usu_id = null, string $usu_nome = null, string $usu_senha = null){
+    public function __construct($usu_id = null, string $usu_nome = null, string $usu_senha = null){
 
         $this->usu_id = $usu_id;
         $this->usu_nome = $usu_nome;
         $this->usu_senha = $usu_senha;
     }
 
-    public function setUsuId(int $usu_id):void{
+    public function setUsuId($usu_id):void{
         $this->usu_id = $usu_id;
     }
 
@@ -29,15 +29,15 @@ abstract class Usuario{
         $this->usu_senha = md5($usu_senha);
     }
 
-    public function getUsuId():int{
+    public function getUsuId(){
         return $this->usu_id;
     }
 
-    public function getUsuNome():string{
+    public function getUsuNome(){
         return $this->usu_nome;
     }
 
-    public function getUsuSenha():string{
+    public function getUsuSenha(){
         return $this->usu_senha;
     }
 
