@@ -200,11 +200,25 @@ $routes->group('api', function ($routes) {
 
 	$routes->group('v3', ['namespace' => 'App\Api\v3'], function ($routes) {
 		$routes->group('client', function ($routes) {
-			$routes->post('new', 'Cliente::newClient', ['filter' => 'auth_system']);
-			$routes->get('get', 'Cliente::getClient', ['filter' => 'auth_system']);
-			$routes->get('list', 'Cliente::getAllClient', ['filter' => 'auth_system']);
-			
+			$routes->post('new', 'ClienteService::newClient', ['filter' => 'auth_system']);
+			$routes->get('get', 'ClienteService::getClient', ['filter' => 'auth_system']);
+			$routes->get('list', 'ClienteService::getAllClient', ['filter' => 'auth_system']);
+
+			$routes->group('email', function($routes){
+				$routes->post('new', 'EmailService::newEmail', ['filter' => 'auth_client']);
+				$routes->get('list', 'EmailService::listEmail', ['filter' => 'auth_client']);
+				$routes->get('get', 'EmailService::getEmail', ['filter' => 'auth_client']);
+				$routes->put('update', 'EmailService::updateEmail', ['filter' => 'auth_client']);
+				$routes->delete('delete', 'EmailService::deleteEmail', ['filter' => 'auth_client']);
+			});
 		});
+
+		$routes->group('users', function($routes){
+			$routes->get('authentication', 'UsuarioService::getAuth', ['filter' => 'auth_system']);
+			$routes->get('logout', 'UsuarioService::logoutClient', ['filter' => 'auth_client']);
+			$routes->put('new_password', 'UsuarioService::setNewPassword', ['filter' => 'auth_system']);
+		});
+		
 	});
 
 	$routes->group('config', ['namespace' => 'App\Controllers'], function ($routes) {
