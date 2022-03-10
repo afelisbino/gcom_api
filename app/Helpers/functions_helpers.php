@@ -149,8 +149,8 @@ if (!function_exists('Cryptography')) :
         $output = false;
 
         $encrypt_method = "AES-256-CBC";
-        $secret_key = '835fcbe8-1e08-4bfe-a9b7-76c1341932e8';
-        $secret_iv = 'b184a75a-0f3b-41b0-8c10-1842d6438782';
+        $secret_key = getenv("SECRET_KEY_CRYPTO");
+        $secret_iv = getenv("SECRET_IV_CRYPTO");
 
         // hash
         $key = hash('sha256', $secret_key);
