@@ -20,7 +20,8 @@ class Filters extends BaseConfig
 		'toolbar'  => DebugToolbar::class,
 		'honeypot' => Honeypot::class,
 		'auth_user' => \App\Filters\AuthUserFilter::class,
-		'auth_system' => \App\Filters\AuthAccessSysFilter::class
+		'auth_system' => \App\Filters\AuthAccessSysFilter::class,
+		'auth_client' => \App\Filters\AuthClientFilter::class
 	];
 
 	/**
