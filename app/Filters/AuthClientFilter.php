@@ -2,6 +2,7 @@
 
 namespace App\Filters;
 
+use App\Libraries\Uuid;
 use App\Models\SistemaModel;
 use CodeIgniter\Config\Services;
 use CodeIgniter\HTTP\RequestInterface;
@@ -27,6 +28,18 @@ class AuthClientFilter implements FilterInterface
                 $response->setStatusCode(401);
                 $response->setJson(['status' => false, 'msg' => 'Acesso negado, realizar login no sistema']);
            
+                return $response;
+            }
+            else if(empty($requestService->getHeaderLine('Access-User-Token'))){
+                $response->setStatusCode(401);
+                $response->setJson(['status' => false, 'msg' => 'Token de acesso não informado, realizar login no sistema']);
+
+                return $response;
+            }
+            else if(!Uuid::is_valid($requestService->getHeaderLine('Access-User-Token')) || (Services::session()->get('Token-User') !=  $requestService->getHeaderLine('Access-User-Token'))){
+                $response->setStatusCode(401);
+                $response->setJson(['status' => false, 'msg' => 'Token de acesso invalido, realizar login no sistema']);
+
                 return $response;
             }
             else if(!Services::session()->has('sistema')){

@@ -4,6 +4,7 @@ namespace App\Entities\Usuario;
 
 use App\Entities\Email\Email;
 use App\Entities\Uuid\Uuid;
+use App\Libraries\Uuid as LibrariesUuid;
 use App\Models\UsuarioClienteModel;
 use CodeIgniter\Config\Services;
 
@@ -73,7 +74,15 @@ class UsuarioCliente extends Usuario{
         $validaUsuarioCliente = $usuarioClienteModel->authenticateUser($emp_id, $this);
 
         if($validaUsuarioCliente){
-            return ['status' => true, 'msg' => "Usuario autenticado com sucesso"];
+            if(Services::session()->has('Token-User')){
+                $tokenUser = Services::session()->get('Token-User');                
+            }
+            else{
+                $tokenUser = LibrariesUuid::v4();
+                Services::session()->set('Token-User', $tokenUser);
+            }
+
+            return ['status' => true, 'msg' => "Usuario autenticado com sucesso", 'token_user' => $tokenUser];
         }
         else{
             return ['status' => false, 'msg' => "Usuario ou senha incorreto"];
@@ -83,6 +92,7 @@ class UsuarioCliente extends Usuario{
     public function encerrarSessao():void{
         Services::session()->remove('usuarioCliente');
         Services::session()->remove('sistema');
+        Services::session()->remove('Token-User');
         Services::session()->destroy();
     }
 }
