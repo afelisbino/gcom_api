@@ -211,6 +211,14 @@ $routes->group('api', function ($routes) {
 				$routes->put('update', 'EmailService::updateEmail', ['filter' => 'auth_client']);
 				$routes->delete('delete', 'EmailService::deleteEmail', ['filter' => 'auth_client']);
 			});
+
+			$routes->group('address', function($routes){
+				$routes->post('new', 'EnderecoService::newAddress', ['filter' => 'auth_client']);
+				$routes->get('list', 'EnderecoService::listAddress', ['filter' => 'auth_client']);
+				$routes->get('get', 'EnderecoService::getAddress', ['filter' => 'auth_client']);
+				$routes->put('update', 'EnderecoService::updateAddress', ['filter' => 'auth_client']);
+				$routes->delete('delete', 'EnderecoService::deleteAddress', ['filter' => 'auth_client']);
+			});
 		});
 
 		$routes->group('users', function($routes){

@@ -21,7 +21,7 @@ class EnderecoModel extends Model
     
     protected $returnType = 'array';
 
-    public function newAddress(Endereco $endereco):void{
+    public function newAddress(Endereco $endereco):bool{
 
         $insert['end_logradouro'] = $endereco->getEndLogradouro();
         $insert['end_numero'] = $endereco->getEndNumero();
@@ -31,10 +31,10 @@ class EnderecoModel extends Model
         $insert['end_cep'] = $endereco->getEndCep();
         $insert['end_estado'] = $endereco->getEndEstado();
 
-        $this->save($insert);
+        return $this->save($insert);
     }
 
-    public function updateAddress(EnderecoModel $endereco):void{
+    public function updateAddress(Endereco $endereco):bool{
 
         $update['end_id'] = $endereco->getEndId();
         $update['end_logradouro'] = $endereco->getEndLogradouro();
@@ -45,7 +45,7 @@ class EnderecoModel extends Model
         $update['end_cep'] = $endereco->getEndCep();
         $update['end_estado'] = $endereco->getEndEstado();
 
-        $this->save($update);
+        return $this->save($update);
     }
 
     public function deleteAddress(int $end_id):bool{

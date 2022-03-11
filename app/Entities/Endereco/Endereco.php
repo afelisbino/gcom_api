@@ -17,9 +17,8 @@ class Endereco{
     private $end_cep;
     private $end_cidade;
     private $end_estado;
-    private $end_codigo;
 
-    public function __construct(int $end_id = null, string $end_logradouro = null, string $end_numero = null, string $end_bairro = null, string $end_complemento = null, string $end_cep = null, string $end_cidade = null, string $end_estado = null){
+    public function __construct($end_id = null, string $end_logradouro = null, string $end_numero = null, string $end_bairro = null, string $end_complemento = null, string $end_cep = null, string $end_cidade = null, string $end_estado = null){
 
         $this->end_id = $end_id;
         $this->end_logradouro = $end_logradouro;
@@ -65,58 +64,51 @@ class Endereco{
         $this->end_estado = Cryptography('encrypt', $end_estado);
     }
 
-    protected function setEndCodigo(string $end_codigo):void{
-        $this->end_codigo = Cryptography('encrypt', $end_codigo);
-    }
-
-    public function getEndId():int{
+    public function getEndId(){
         return $this->end_id;
     }
 
-    public function getEndLogradouro():string{
+    public function getEndLogradouro(){
         return $this->end_logradouro;
     }
 
-    public function getEndNumero():string{
+    public function getEndNumero(){
         return $this->end_numero;
     }
 
-    public function getEndBairro():string{
+    public function getEndBairro(){
         return $this->end_bairro;
     }
 
-    public function getEndComplemento():string{
+    public function getEndComplemento(){
         return $this->end_complemento;
     }
 
-    public function getEndCep():string{
+    public function getEndCep(){
         return $this->end_cep;
     }
 
-    public function getEndCidade():string{
+    public function getEndCidade(){
         return $this->end_cidade;
     }
 
-    public function getEndEstado():string{
+    public function getEndEstado(){
         return $this->end_estado;
     }
 
-    public function getEndCodigo():string{
-        return $this->end_codigo;
-    }
 
     public function salvarEndereco(Uuid $uuid, Cliente $cliente, Endereco $endereco):array{
 
-        $endereco->setEndLogradouro($endereco->getEndLogradouro());
-        $endereco->setEndNumero($endereco->getEndNumero());
-        $endereco->setEndEstado($endereco->getEndEstado());
-        $endereco->setEndBairro($endereco->getEndBairro());
-        $endereco->setEndCep(somenteNumeros(somenteNumeros($endereco->getEndCep())));
-        $endereco->setEndComplemento($endereco->getEndComplemento());
+        $this->setEndLogradouro($endereco->getEndLogradouro());
+        $this->setEndNumero($endereco->getEndNumero());
+        $this->setEndEstado($endereco->getEndEstado());
+        $this->setEndBairro($endereco->getEndBairro());
+        $this->setEndCep(somenteNumeros($endereco->getEndCep()));
+        $this->setEndComplemento($endereco->getEndComplemento());
 
         $enderecoModel = new EnderecoModel();
 
-        $enderecoModel->newAddress($endereco);
+        $enderecoModel->newAddress($this);
 
         $enderecoPessoaModel = new EnderecoPessoaModel();
 
@@ -130,22 +122,29 @@ class Endereco{
         }
     }
 
-    public function alterarEndereco(EnderecoModel $endereco):void{
+    public function alterarEndereco(Endereco $endereco):array{
 
-        $endereco->setEndLogradouro($endereco->getEndLogradouro());
-        $endereco->setEndNumero($endereco->getEndNumero());
-        $endereco->setEndEstado($endereco->getEndEstado());
-        $endereco->setEndBairro($endereco->getEndBairro());
-        $endereco->setEndCep(somenteNumeros($endereco->getEndCep()));
-        $endereco->setEndComplemento($endereco->getEndComplemento());
-
+        $this->setEndId($endereco->getEndId());
+        $this->setEndLogradouro($endereco->getEndLogradouro());
+        $this->setEndNumero($endereco->getEndNumero());
+        $this->setEndEstado($endereco->getEndEstado());
+        $this->setEndBairro($endereco->getEndBairro());
+        $this->setEndCep(somenteNumeros($endereco->getEndCep()));
+        $this->setEndComplemento($endereco->getEndComplemento());
 
         $enderecoModel = new EnderecoModel();
 
-        $enderecoModel->updateAddress($endereco);
+        $alteraEnderecoCliente = $enderecoModel->updateAddress($this);
+
+        if($alteraEnderecoCliente){
+            return ['status' => true, 'msg' => 'Endereço alterado com sucesso'];
+        }
+        else{
+            return ['status' => false, 'msg' => 'Falha ao alterar endereço!'];
+        }
     }
 
-    public function buscarEndereco(Array $filtros):EnderecoModel{
+    public function buscarEndereco(Array $filtros):Endereco{
 
         $enderecoModel = new EnderecoModel();
 
@@ -154,7 +153,7 @@ class Endereco{
         $recuperaEndereco = $enderecoModel->getAddress($where);
 
         if(empty($recuperaEndereco->getEndId())){
-            return $recuperaEndereco;
+            return new Endereco();
         }
         else{
             return new Endereco(
