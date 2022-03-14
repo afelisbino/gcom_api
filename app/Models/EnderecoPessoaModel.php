@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\EnderecoModel;
+use App\Entities\Endereco\Endereco;
 use CodeIgniter\Model;
 
 class EnderecoPessoaModel extends Model{
@@ -25,8 +25,10 @@ class EnderecoPessoaModel extends Model{
         return $this->save($insert);
     }
 
-    public function deletePeopleAddress($end_id):bool{
-        return $this->delete($end_id);
+    public function deletePeopleAddress($end_id){
+
+        $this->where('end_id', $end_id);
+        $this->delete();
     }
 
     public function listAddress(array $where = []):array{
@@ -43,7 +45,16 @@ class EnderecoPessoaModel extends Model{
 
         foreach($recuperaListaEndereco as $endereco){
 
-            $resp[$l] = new EnderecoModel($endereco['end_id'], $endereco['end_logradouro'], $endereco['end_numero'], $endereco['end_bairro'], $endereco['end_complemento'], $endereco['end_cep'], $endereco['end_cidade'], $endereco['end_estado']);
+            $resp[$l] = new Endereco(
+                $endereco['end_id'], 
+                $endereco['end_logradouro'], 
+                $endereco['end_numero'], 
+                $endereco['end_bairro'], 
+                $endereco['end_complemento'], 
+                $endereco['end_cep'], 
+                $endereco['end_cidade'], 
+                $endereco['end_estado']
+            );
 
             $l++;
         }

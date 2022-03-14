@@ -52,7 +52,7 @@ class EnderecoModel extends Model
         return $this->delete($end_id);
     }
 
-    public function getAddress(array $where):EnderecoModel{
+    public function getAddress(array $where):Endereco{
         
         $this->join('endereco_pessoa', 'endereco_pessoa.end_id = endereco.end_id', 'inner');
         $this->join('uuid', 'uuid.uuid_id = endereco_pessoa.uuid_id', 'left');
@@ -60,11 +60,20 @@ class EnderecoModel extends Model
 
         $recuperaEndereco = $this->get()->getRow();
 
-        if(empty($recuperaEndereco)){
-            return new EnderecoModel($recuperaEndereco->end_id, $recuperaEndereco->end_logradouro, $recuperaEndereco->end_numero, $recuperaEndereco->end_bairro, $recuperaEndereco->end_complemento, $recuperaEndereco->end_cep, $recuperaEndereco->end_cidade, $recuperaEndereco->end_estado);
+        if(!empty($recuperaEndereco)){
+            return new Endereco(
+                $recuperaEndereco->end_id, 
+                $recuperaEndereco->end_logradouro, 
+                $recuperaEndereco->end_numero, 
+                $recuperaEndereco->end_bairro, 
+                $recuperaEndereco->end_complemento, 
+                $recuperaEndereco->end_cep, 
+                $recuperaEndereco->end_cidade, 
+                $recuperaEndereco->end_estado
+            );
         }
         else{
-            return new EnderecoModel();
+            return new Endereco();
         }
     }
 }

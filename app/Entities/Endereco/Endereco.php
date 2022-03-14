@@ -101,11 +101,15 @@ class Endereco{
 
         $this->setEndLogradouro($endereco->getEndLogradouro());
         $this->setEndNumero($endereco->getEndNumero());
+        $this->setEndCidade($endereco->getEndCidade());
         $this->setEndEstado($endereco->getEndEstado());
         $this->setEndBairro($endereco->getEndBairro());
         $this->setEndCep(somenteNumeros($endereco->getEndCep()));
-        $this->setEndComplemento($endereco->getEndComplemento());
 
+        if(!empty($endereco->getEndComplemento())){
+            $this->setEndComplemento($endereco->getEndComplemento());
+        }
+        
         $enderecoModel = new EnderecoModel();
 
         $enderecoModel->newAddress($this);
@@ -127,10 +131,14 @@ class Endereco{
         $this->setEndId($endereco->getEndId());
         $this->setEndLogradouro($endereco->getEndLogradouro());
         $this->setEndNumero($endereco->getEndNumero());
+        $this->setEndCidade($endereco->getEndCidade());
         $this->setEndEstado($endereco->getEndEstado());
         $this->setEndBairro($endereco->getEndBairro());
         $this->setEndCep(somenteNumeros($endereco->getEndCep()));
-        $this->setEndComplemento($endereco->getEndComplemento());
+        
+        if(!empty($endereco->getEndComplemento())){
+            $this->setEndComplemento($endereco->getEndComplemento());
+        }
 
         $enderecoModel = new EnderecoModel();
 
@@ -148,9 +156,7 @@ class Endereco{
 
         $enderecoModel = new EnderecoModel();
 
-        $where['endereco.end_id'] = $filtros['end_id'];
-
-        $recuperaEndereco = $enderecoModel->getAddress($where);
+        $recuperaEndereco = $enderecoModel->getAddress(['endereco.end_id' => $filtros['end_id']]);
 
         if(empty($recuperaEndereco->getEndId())){
             return new Endereco();
@@ -172,19 +178,14 @@ class Endereco{
     public function excluirEndereco(int $end_id):array{
         $enderecoPessoaModel = new EnderecoPessoaModel();
 
-        $excluiEnderecoCliente = $enderecoPessoaModel->deletePeopleAddress($end_id);
+        $enderecoPessoaModel->deletePeopleAddress($end_id);
 
-        if($excluiEnderecoCliente){
-            return ['status' => true, 'msg' => 'Endereço excluido com sucesso'];
-        }
-        else{
-            return ['status' => false, 'msg' => 'Falha ao excluir endereço!'];
-        }
+        return ['status' => true, 'msg' => 'Endereço excluido com sucesso'];
     }
 
     public function listarEndereco(array $filtros = []):array{
 
-        if(empty($filtro['pes_id']) || !isset($filtros['pes_id'])){
+        if(empty($filtros['pes_id']) || !isset($filtros['pes_id'])){
             return ['status' => false, 'msg' => 'Cliente não encontrado'];
         }
 

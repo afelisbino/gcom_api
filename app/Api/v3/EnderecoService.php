@@ -51,7 +51,7 @@ class EnderecoService extends ResourceController{
             $dados['end_logradouro'],
             $dados['end_numero'],
             $dados['end_bairro'],
-            $dados['end_complemento'],
+            empty($dados['end_complemento']) ? null : $dados['end_complemento'],
             $dados['end_cep'],
             $dados['end_cidade'],
             $dados['end_estado']
@@ -136,11 +136,9 @@ class EnderecoService extends ResourceController{
             return $this->respond(['status' => false, 'msg' => "Endereço não informado"], 200, "Error");
         }
 
-        $where = ['pes_id' => $this->recuperaUsuario->pes_id, 'end_id' => Cryptography('decrypt', $dados['end_id'])];
-
         $enderecoCliente = new Endereco();
 
-        $buscaEnderecoCliente = $enderecoCliente->buscarEndereco($where);
+        $buscaEnderecoCliente = $enderecoCliente->buscarEndereco(['end_id' => Cryptography('decrypt', $dados['end_id'])]);
 
         if(empty($buscaEnderecoCliente->getEndId())){
             $resp['status'] = false;
@@ -160,22 +158,22 @@ class EnderecoService extends ResourceController{
                 'end_cep' => $buscaEnderecoCliente->getEndCep(),
                 'end_complemento' => $buscaEnderecoCliente->getEndComplemento(),
             ];
+
+            return $this->respond($resp, 200, "Success");
         }
     }
 
     public function listAddress(){
         $enderecoCliente = new Endereco();
 
-        $where = ['pes_id' => $this->recuperaUsuario->pes_id];
-
-        $listaEnderecoCliente = $enderecoCliente->listarEndereco($where);
+        $listaEnderecoCliente = $enderecoCliente->listarEndereco(['pes_id' => $this->recuperaUsuario->pes_id]);
 
         if($listaEnderecoCliente['status']){
 
             $resp['status'] = true;
             $l = 0;
 
-            foreach ($listaEnderecoCliente as $endereco){
+            foreach ($listaEnderecoCliente['data'] as $endereco){
 
                 $resp['data'][$l]['id'] = Cryptography('encrypt', $endereco->getEndId());
                 $resp['data'][$l]['end_logradouro'] = $endereco->getEndLogradouro();
