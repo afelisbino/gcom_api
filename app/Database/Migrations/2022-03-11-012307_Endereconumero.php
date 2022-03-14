@@ -3,9 +3,6 @@
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
-
-use function PHPSTORM_META\type;
-
 class Endereconumero extends Migration
 {
 	public function up()
