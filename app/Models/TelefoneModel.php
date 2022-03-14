@@ -38,10 +38,6 @@ class TelefoneModel extends Model{
         return $this->save($update);
     }
 
-    public function deletePhone(int $tel_id):bool{
-        return $this->delete($tel_id, true);
-    }
-
     public function getPhone(int $tel_id):Telefone{
 
         $this->where('tel_id', $tel_id);

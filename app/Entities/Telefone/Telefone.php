@@ -2,8 +2,10 @@
 
 namespace App\Entities\Telefone;
 
+use App\Entities\Pessoa\Cliente;
+use App\Entities\Uuid\Uuid;
 use App\Models\TelefoneModel;
-use TelefonePessoaModel;
+use App\Models\TelefonePessoaModel;
 
 class Telefone{
 
@@ -13,7 +15,7 @@ class Telefone{
     private $tel_tipo;
     private $tel_whatsapp;
 
-    public function __construct(int $tel_id = null, $tel_numero = null, string $tel_ddd = null, string $tel_tipo = null, bool $tel_whatsapp = false){
+    public function __construct($tel_id = null, string $tel_numero = null, string $tel_ddd = null, string $tel_tipo = null, bool $tel_whatsapp = false){
 
         $this->tel_id = $tel_id;
         $this->tel_numero = $tel_numero;
@@ -24,7 +26,7 @@ class Telefone{
         helper('functions_helpers');
     }
 
-    public function setTelId(int $tel_id):void{
+    public function setTelId($tel_id):void{
         $this->tel_id = $tel_id;
     }
 
@@ -44,19 +46,19 @@ class Telefone{
         $this->tel_whatsapp = $tel_whatsapp;
     }
 
-    public function getTelId():int{
+    public function getTelId(){
         return $this->tel_id;
     }
 
-    public function getTelNumero():string{
+    public function getTelNumero(){
         return $this->tel_numero;
     }
 
-    public function getTelDDD():string{
+    public function getTelDDD(){
         return $this->tel_ddd;
     }
 
-    public function getTelTipo():string{
+    public function getTelTipo(){
         return $this->tel_tipo;
     }
 
@@ -64,7 +66,7 @@ class Telefone{
         return $this->tel_whatsapp;
     }
 
-    public function salvarTelefone(Telefone $telefone):array{
+    public function salvarTelefone(Telefone $telefone, Cliente $cliente, Uuid $uuid):array{
 
         $this->setTelNumero($telefone->getTelNumero());
         $this->setTelDDD($telefone->getTelDDD());
@@ -76,7 +78,19 @@ class Telefone{
         $salvaTelefone = $telefoneModel->newPhone($this);
 
         if($salvaTelefone){
-            return ['status' => true, 'msg' => "Telefone salvo com sucesso!"];
+
+            $telefonePessoaModel = new TelefonePessoaModel();
+
+            $this->setTelId($telefoneModel->getInsertID());
+
+            $salvaTelefonePessoa = $telefonePessoaModel->newPeoplePhone($this, $cliente, $uuid);
+
+            if($salvaTelefonePessoa){
+                return ['status' => true, 'msg' => "Telefone salvo com sucesso!"];
+            }
+            else{
+                return ['status' => false, 'msg' => "Falha ao salvar novo telefone!"];
+            }
         }
         else{
             return ['status' => false, 'msg' => "Falha ao salvar novo telefone!"];
@@ -105,9 +119,9 @@ class Telefone{
 
     public function excluirTelefone(int $tel_id){
 
-        $telefoneModel = new TelefoneModel();
+        $telefonePessoaModel = new TelefonePessoaModel();
 
-        $excluiTelefone = $telefoneModel->deletePhone($tel_id);
+        $excluiTelefone = $telefonePessoaModel->deletePeoplePhone($tel_id);
 
         if($excluiTelefone){
             return ['status' => true, 'msg' => "Telefone excluido com sucesso!"];
@@ -129,7 +143,7 @@ class Telefone{
         else{
             return new Telefone(
                 $buscaTelefone->getTelId(),
-                mascara_telefone(Cryptography('decrypt', $buscaTelefone->getTelNumero())),
+                Cryptography('decrypt', $buscaTelefone->getTelNumero()),
                 Cryptography('decrypt', $buscaTelefone->getTelDDD()),
                 Cryptography('decrypt', $buscaTelefone->getTelTipo()),
                 $buscaTelefone->getTelWhatsApp()
@@ -142,19 +156,23 @@ class Telefone{
         
         $listaTelefonePessoa = $telefonePessoaModel->listPeoplePhone($pes_id);
 
-        $resp = [];
-        $i = 0;
-        
-        foreach ($listaTelefonePessoa as $telefone) {
-            $resp[$i] = new Telefone(
-                $telefone->getTelId(),
-                mascara_telefone(Cryptography('decrypt', $telefone->getTelNumero())),
-                Cryptography('decrypt', $telefone->getTelDDD()),
-                Cryptography('decrypt', $telefone->getTelTipo()),
-                $telefone->getTelWhatsApp()
-            );
+        if(empty($listaTelefonePessoa)){
+            $resp['status'] = false;
+            $resp['msg'] = "Nenhum telefone encontrado";
+        }
+        else{
+            $resp['status'] = true;
+            $l = 0;
+            
+            foreach ($listaTelefonePessoa as $telefone) {
+                $resp['data'][$l]['tel_id'] = Cryptography('encrypt', $telefone->getTelId());
+                $resp['data'][$l]['tel_numero'] = Cryptography('decrypt', $telefone->getTelNumero());            
+                $resp['data'][$l]['tel_ddd'] = Cryptography('decrypt', $telefone->getTelDDD());
+                $resp['data'][$l]['tel_tipo'] = Cryptography('decrypt', $telefone->getTelTipo());
+                $resp['data'][$l]['tel_whatsapp'] = $telefone->getTelWhatsApp();
 
-            $i ++;
+                $l ++;
+            }
         }
 
         return $resp;

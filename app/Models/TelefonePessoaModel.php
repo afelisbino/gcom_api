@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Models;
+
 use App\Entities\Pessoa\Pessoa;
 use App\Entities\Telefone\Telefone;
 use App\Entities\Uuid\Uuid;
@@ -24,9 +26,10 @@ class TelefonePessoaModel extends Model{
         return $this->save($insert);
     }
 
-    public function deletePeoplePhone(int $tel_id):bool{
+    public function deletePeoplePhone(int $tel_id):void{
 
-        return $this->delete($tel_id, true);
+        $this->where('tel_id', $tel_id);
+        $this->delete();
     }
 
     public function listPeoplePhone(int $pes_id):array{

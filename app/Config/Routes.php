@@ -219,6 +219,14 @@ $routes->group('api', function ($routes) {
 				$routes->put('update', 'EnderecoService::updateAddress', ['filter' => 'auth_client']);
 				$routes->delete('delete', 'EnderecoService::deleteAddress', ['filter' => 'auth_client']);
 			});
+
+			$routes->group('phone', function($routes){
+				$routes->post('new', 'TelefoneService::newPhone', ['filter' => 'auth_client']);
+				$routes->put('update', 'TelefoneService::updatePhone', ['filter' => 'auth_client']);
+				$routes->delete('delete', 'TelefoneService::deleteAddress', ['filter' => 'auth_client']);
+				$routes->get('get', 'TelefoneService::getPhone', ['filter' => 'auth_client']);
+				$routes->get('list', 'TelefoneService::listPhone', ['filter' => 'auth_client']);
+			});
 		});
 
 		$routes->group('users', function($routes){
