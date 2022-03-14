@@ -12,7 +12,7 @@ class Telefone extends Migration
 			'tel_id' => [
 				'type' => 'INT',
 				'null' => false,
-				'auto_increment' => false,
+				'auto_increment' => true,
 			],
 			'tel_ddd' => [
 				'type' => 'VARCHAR',
