@@ -27,7 +27,7 @@ class Endereco extends Migration
 			'end_complemento' => [
 				'type' => 'varchar',
 				'constraint' => '255',
-				'null' => false,
+				'null' => true,
 			],
 			'end_cep' => [
 				'type' => 'varchar',
