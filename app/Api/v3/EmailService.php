@@ -50,22 +50,7 @@ class EmailService extends ResourceController{
 
         $listaEmailCliente = $email->listarEmail($this->recuperaUsuario->pes_id);
 
-        $resp = [
-            'status' => false,
-            'data' => []
-        ];
-        
-        $l = 0;
-
-        foreach ($listaEmailCliente as $email){
-            $resp['status'] = true;
-            $resp['data'][$l]['id'] = Cryptography('encrypt', $email->getEmlId());
-            $resp['data'][$l]['email'] = Cryptography('decrypt', $email->getEmlEmail());
-
-            $l++;
-        }
-
-        return $this->respond($resp, 200, "Sucesso");
+        return $this->respond($listaEmailCliente, 200, "Sucesso");
     }
 
     public function getEmail(){
@@ -79,18 +64,7 @@ class EmailService extends ResourceController{
 
         $recuperaEmailCliente = $email->buscarEmail(Cryptography('decrypt', $dados['eml_id']), $this->recuperaUsuario->pes_id);
 
-        $resp = [];
-
-        if(!empty($recuperaEmailCliente->getEmlEmail())){
-            $resp['status'] = true;
-            $resp['data'] = ['id' => Cryptography('encrypt', $recuperaEmailCliente->getEmlId()),'email' => Cryptography('decrypt',$recuperaEmailCliente->getEmlEmail())]; 
-        }
-        else{
-            $resp['status'] = false;
-            $resp['msg'] = "Email não encontrado!";
-        }
-
-        return $this->respond($resp, 200, "Sucesso");
+        return $this->respond($recuperaEmailCliente, 200, "Sucesso");
     }
 
     public function updateEmail(){
@@ -108,7 +82,7 @@ class EmailService extends ResourceController{
 
         $recuperaEmailCliente = $email->buscarEmail(Cryptography('decrypt', $dados['eml_id']), $this->recuperaUsuario->pes_id);
 
-        if(!empty($recuperaEmailCliente->getEmlEmail())){
+        if($recuperaEmailCliente['status']){
 
             $alteraEmailCliente = $email->alteraEmail($email);
 
@@ -131,7 +105,7 @@ class EmailService extends ResourceController{
 
         $recuperaEmailCliente = $email->buscarEmail(Cryptography('decrypt', $dados['eml_id']), $this->recuperaUsuario->pes_id);
 
-        if(!empty($recuperaEmailCliente->getEmlEmail())){
+        if($recuperaEmailCliente['status']){
 
             $excluiEmailCliente = $email->excluirEmail(Cryptography('decrypt', $dados['eml_id']));
 

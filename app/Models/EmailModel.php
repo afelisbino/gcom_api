@@ -44,7 +44,7 @@ class EmailModel extends Model{
             return new Email($result->eml_id, $result->eml_email);
         }
         else{
-            return new Email(null, null);
+            return new Email();
         }
     }
 }

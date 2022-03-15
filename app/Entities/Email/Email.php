@@ -13,7 +13,7 @@ class Email
     private $eml_id;
     private $eml_email;
 
-    public function __construct(int $eml_id = null, string $eml_email = null)
+    public function __construct($eml_id = null, string $eml_email = null)
     {
 
         $this->eml_id = $eml_id;
@@ -22,7 +22,7 @@ class Email
         helper('functions_helpers');
     }
 
-    public function setEmlId(int $eml_id): void
+    public function setEmlId($eml_id): void
     {
         $this->eml_id = $eml_id;
     }
@@ -114,16 +114,51 @@ class Email
         return ['status' => true, 'msg' => 'Email excluido com sucesso!'];
     }
 
-    public function buscarEmail(int $eml_id, int $pes_id):Email{
+    public function buscarEmail(int $eml_id, int $pes_id):array{
         $emailModel = new EmailModel();
 
-        return $emailModel->getEmail(['email.eml_id' => $eml_id, 'pes_id' => $pes_id]);
+        $buscaEmail = $emailModel->getEmail(['email.eml_id' => $eml_id, 'pes_id' => $pes_id]);
+
+        $resp = [];
+
+        if(!empty($buscaEmail->getEmlEmail())){
+            $resp['status'] = true;
+            $resp['data'] = [
+                'id' => Cryptography('encrypt', $buscaEmail->getEmlId()),
+                'email' => Cryptography('decrypt',$buscaEmail->getEmlEmail())
+            ]; 
+        }
+        else{
+            $resp['status'] = false;
+            $resp['msg'] = "Email não encontrado!";
+        }
+
+        return $resp;
     }
 
     public function listarEmail(int $pes_id):array{
 
         $emailPessoaModel = new EmailPessoaModel();
 
-        return $emailPessoaModel->listPeopleEmail($pes_id);
+        $listaEmail = $emailPessoaModel->listPeopleEmail($pes_id);
+
+        if(empty($listaEmail)){
+            $resp['status'] = false;
+            $resp['msg'] = "Nenhum email encontrado!";
+        }
+        else{
+            $resp['status'] = true;
+
+            $l = 0;
+
+            foreach ($listaEmail as $email){
+                $resp['data'][$l]['id'] = Cryptography('encrypt', $email->getEmlId());
+                $resp['data'][$l]['email'] = Cryptography('decrypt', $email->getEmlEmail());
+    
+                $l++;
+            }
+        }
+        
+        return $resp;
     }
 }
