@@ -126,24 +126,28 @@ class Telefone{
         return ['status' => true, 'msg' => "Telefone excluido com sucesso!"];
     }
 
-    public function buscarTelefone(int $tel_id):Telefone{
+    public function buscarTelefone(int $tel_id):array{
 
         $telefoneModel = new TelefoneModel();
 
         $buscaTelefone = $telefoneModel->getPhone($tel_id);
         
         if(empty($buscaTelefone->getTelId())){
-            return $buscaTelefone;
+            $resp['status'] = false;
+            $resp['msg'] = "Telefone não encontrado";
         }
         else{
-            return new Telefone(
-                $buscaTelefone->getTelId(),
-                Cryptography('decrypt', $buscaTelefone->getTelNumero()),
-                Cryptography('decrypt', $buscaTelefone->getTelDDD()),
-                $buscaTelefone->getTelTipo(),
-                $buscaTelefone->getTelWhatsApp()
-            );
+            $resp['status'] = true;
+            $resp['data'] = [
+                'tel_id' => Cryptography('encrypt', $buscaTelefone->getTelId()),
+                'tel_numero' => ($buscaTelefone->getTelTipo() == 'movel') ? mascara_celular(Cryptography('decrypt',$buscaTelefone->getTelNumero())) : mascara_telefone(Cryptography('decrypt', $buscaTelefone->getTelNumero())),
+                'tel_ddd' => Cryptography('decrypt', $buscaTelefone->getTelDDD()),
+                'tel_tipo' => $buscaTelefone->getTelTipo(),
+                'tel_whatsapp' => $buscaTelefone->getTelWhatsApp()
+            ];
         }
+
+        return $resp;
     }
 
     public function listarTelefone(int $pes_id):array{

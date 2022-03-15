@@ -25,8 +25,9 @@ class EnderecoPessoaModel extends Model{
         return $this->save($insert);
     }
 
-    public function deletePeopleAddress($end_id){
+    public function deletePeopleAddress($end_id, $pes_id){
 
+        $this->where('pes_id', $pes_id);
         $this->where('end_id', $end_id);
         $this->delete();
     }

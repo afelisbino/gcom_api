@@ -152,33 +152,37 @@ class Endereco{
         }
     }
 
-    public function buscarEndereco(Array $filtros):Endereco{
+    public function buscarEndereco(Array $filtros):array{
 
         $enderecoModel = new EnderecoModel();
 
-        $recuperaEndereco = $enderecoModel->getAddress(['endereco.end_id' => $filtros['end_id']]);
+        $recuperaEndereco = $enderecoModel->getAddress(['endereco.end_id' => $filtros['end_id'], 'endereco_pessoa.pes_id' => $filtros['pes_id']]);
 
         if(empty($recuperaEndereco->getEndId())){
-            return new Endereco();
+            $resp['status'] = false;
+            $resp['msg'] = "Nenhum endereço encontrado!";
         }
         else{
-            return new Endereco(
-                $recuperaEndereco->getEndId(),
-                Cryptography('decrypt', $recuperaEndereco->getEndLogradouro()),
-                Cryptography('decrypt', $recuperaEndereco->getEndNumero()),
-                Cryptography('decrypt', $recuperaEndereco->getEndBairro()),
-                Cryptography('decrypt', $recuperaEndereco->getEndComplemento()),
-                mascara_cep(Cryptography('decrypt', $recuperaEndereco->getEndCep())),
-                Cryptography('decrypt', $recuperaEndereco->getEndCidade()),
-                Cryptography('decrypt', $recuperaEndereco->getEndEstado()),
-            );
+            $resp['status'] = true;
+            $resp['data'] = [
+                'id' => Cryptography('encrypt', $recuperaEndereco->getEndId()),
+                'end_logradouro' => Cryptography('decrypt', $recuperaEndereco->getEndLogradouro()),
+                'end_numero' => Cryptography('decrypt', $recuperaEndereco->getEndNumero()),
+                'end_bairro' => Cryptography('decrypt', $recuperaEndereco->getEndBairro()),
+                'end_cidade' => Cryptography('decrypt', $recuperaEndereco->getEndCidade()),
+                'end_estado' => Cryptography('decrypt', $recuperaEndereco->getEndEstado()),
+                'end_cep' => mascara_cep(Cryptography('decrypt', $recuperaEndereco->getEndCep())),
+                'end_complemento' => Cryptography('decrypt', $recuperaEndereco->getEndComplemento()),
+            ];
         }
+
+        return $resp;
     }
 
-    public function excluirEndereco(int $end_id):array{
+    public function excluirEndereco(int $end_id, int $pes_id):array{
         $enderecoPessoaModel = new EnderecoPessoaModel();
 
-        $enderecoPessoaModel->deletePeopleAddress($end_id);
+        $enderecoPessoaModel->deletePeopleAddress($end_id, $pes_id);
 
         return ['status' => true, 'msg' => 'Endereço excluido com sucesso'];
     }
@@ -191,26 +195,24 @@ class Endereco{
 
         $enderecoPessoaModel = new EnderecoPessoaModel();
 
-        $listaEnderecoPessoa = $enderecoPessoaModel->listAddress($filtros);
+        $listaEnderecoPessoa = $enderecoPessoaModel->listAddress(['endereco_pessoa.pes_id' => $filtros['pes_id']]);
 
-        $resp = [];
-        $l = 0;
+        $resp = [];        
 
         if(!empty($listaEnderecoPessoa)){
             $resp['status'] = true;
+            $l = 0;
 
-            foreach($listaEnderecoPessoa as $endereco){
+            foreach ($listaEnderecoPessoa as $endereco){
 
-                $resp['data'][$l] = new Endereco(
-                    $endereco->getEndId(),
-                    Cryptography('decrypt', $endereco->getEndLogradouro()),
-                    Cryptography('decrypt', $endereco->getEndNumero()),
-                    Cryptography('decrypt', $endereco->getEndBairro()),
-                    Cryptography('decrypt', $endereco->getEndComplemento()),
-                    mascara_cep(Cryptography('decrypt', $endereco->getEndCep())),
-                    Cryptography('decrypt', $endereco->getEndCidade()),
-                    Cryptography('decrypt', $endereco->getEndEstado()),
-                );
+                $resp['data'][$l]['id'] = Cryptography('encrypt', $endereco->getEndId());
+                $resp['data'][$l]['end_logradouro'] = Cryptography('decrypt', $endereco->getEndLogradouro());
+                $resp['data'][$l]['end_numero'] = Cryptography('decrypt', $endereco->getEndNumero());
+                $resp['data'][$l]['end_bairro'] = Cryptography('decrypt', $endereco->getEndBairro());
+                $resp['data'][$l]['end_cidade'] = Cryptography('decrypt', $endereco->getEndCidade());
+                $resp['data'][$l]['end_estado'] = Cryptography('decrypt', $endereco->getEndEstado());
+                $resp['data'][$l]['end_cep'] = mascara_cep(Cryptography('decrypt', $endereco->getEndCep()));
+                $resp['data'][$l]['end_complemento'] = Cryptography('decrypt', $endereco->getEndComplemento());
 
                 $l++;
             }

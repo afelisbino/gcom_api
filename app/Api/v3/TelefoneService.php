@@ -103,24 +103,7 @@ class TelefoneService extends ResourceController{
 
         $buscaTelefone = $telefoneCliente->buscarTelefone(Cryptography('decrypt', $dados['tel_id']));
 
-        if(empty($buscaTelefone->getTelId())){
-            $resp['status'] = false;
-            $resp['msg'] = "Telefone não encontrado";
-
-            return $this->respond($resp, 200, "Error");
-        }
-        else{
-            $resp['status'] = true;
-            $resp['data'] = [
-                'tel_id' => Cryptography('encrypt', $buscaTelefone->getTelId()),
-                'tel_numero' => ($buscaTelefone->getTelTipo() == 'movel') ? mascara_celular(Cryptography('decrypt',$buscaTelefone->getTelNumero())) : mascara_telefone(Cryptography('decrypt', $buscaTelefone->getTelNumero())),
-                'tel_ddd' => $buscaTelefone->getTelDDD(),
-                'tel_tipo' => $buscaTelefone->getTelTipo(),
-                'tel_whatsapp' => $buscaTelefone->getTelWhatsApp()
-            ];
-
-            return $this->respond($resp, 200, "Success");
-        }        
+        return $this->respond($buscaTelefone, 200, "Success");      
     }
 
     public function listPhone(){

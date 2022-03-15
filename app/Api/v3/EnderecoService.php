@@ -119,7 +119,7 @@ class EnderecoService extends ResourceController{
 
         $enderecoCliente = new Endereco();
 
-        $excluiEnderecoCliente = $enderecoCliente->excluirEndereco(Cryptography('decrypt', $dados['end_id']));
+        $excluiEnderecoCliente = $enderecoCliente->excluirEndereco(Cryptography('decrypt', $dados['end_id']), $this->recuperaUsuario->pes_id);
 
         if($excluiEnderecoCliente['status']){
             return $this->respondCreated($excluiEnderecoCliente, "Sucesso");
@@ -138,29 +138,9 @@ class EnderecoService extends ResourceController{
 
         $enderecoCliente = new Endereco();
 
-        $buscaEnderecoCliente = $enderecoCliente->buscarEndereco(['end_id' => Cryptography('decrypt', $dados['end_id'])]);
+        $buscaEnderecoCliente = $enderecoCliente->buscarEndereco(['end_id' => Cryptography('decrypt', $dados['end_id']), 'pes_id' => $this->recuperaUsuario->pes_id]);
 
-        if(empty($buscaEnderecoCliente->getEndId())){
-            $resp['status'] = false;
-            $resp['msg'] = "Nenhum endereço encontrado!";
-
-            return $this->respond($resp, 200, "Empty");
-        }
-        else{
-            $resp['status'] = true;
-            $resp['data'] = [
-                'id' => Cryptography('encrypt', $buscaEnderecoCliente->getEndId()),
-                'end_logradouro' => $buscaEnderecoCliente->getEndLogradouro(),
-                'end_numero' => $buscaEnderecoCliente->getEndNumero(),
-                'end_bairro' => $buscaEnderecoCliente->getEndBairro(),
-                'end_cidade' => $buscaEnderecoCliente->getEndCidade(),
-                'end_estado' => $buscaEnderecoCliente->getEndEstado(),
-                'end_cep' => $buscaEnderecoCliente->getEndCep(),
-                'end_complemento' => $buscaEnderecoCliente->getEndComplemento(),
-            ];
-
-            return $this->respond($resp, 200, "Success");
-        }
+        return $this->respond($buscaEnderecoCliente, 200, "Success");
     }
 
     public function listAddress(){
@@ -168,30 +148,6 @@ class EnderecoService extends ResourceController{
 
         $listaEnderecoCliente = $enderecoCliente->listarEndereco(['pes_id' => $this->recuperaUsuario->pes_id]);
 
-        if($listaEnderecoCliente['status']){
-
-            $resp['status'] = true;
-            $l = 0;
-
-            foreach ($listaEnderecoCliente['data'] as $endereco){
-
-                $resp['data'][$l]['id'] = Cryptography('encrypt', $endereco->getEndId());
-                $resp['data'][$l]['end_logradouro'] = $endereco->getEndLogradouro();
-                $resp['data'][$l]['end_numero'] = $endereco->getEndNumero();
-                $resp['data'][$l]['end_bairro'] = $endereco->getEndBairro();
-                $resp['data'][$l]['end_cidade'] = $endereco->getEndCidade();
-                $resp['data'][$l]['end_estado'] = $endereco->getEndEstado();
-                $resp['data'][$l]['end_cep'] = $endereco->getEndCep();
-                $resp['data'][$l]['end_complemento'] = $endereco->getEndComplemento();
-
-                $l++;
-            }
-
-            return $this->respond($resp, 200, "Sucesso");
-
-        }
-        else{
-            return $this->respond($listaEnderecoCliente, 200, "Empty");
-        }
+        return $this->respond($listaEnderecoCliente, 200, "Success");
     }
 }
