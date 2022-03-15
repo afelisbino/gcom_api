@@ -42,7 +42,6 @@ if(!function_exists('getDataMysql')){
 			return (implode("-",array_reverse(explode("/",$dataAux[0])))).' '.$dataAux[1];
 		}
 		return $data;
-		// return implode("-",array_reverse(explode("/",$data)));
 	}
 }
 
@@ -507,14 +506,10 @@ if (!function_exists('mascara_doc')) :
     {
         if (strlen($doc) == 11) :
             return substr_replace($doc, '.***.***-', 3, 6);
-        //return '***'.substr($doc, 3, -5).'*****';
-        //return strrev(preg_replace('/\d/', '*',  strrev($doc), 8));
         endif;
 
         if (strlen($doc) > 11) :
             return substr_replace($doc, '.***.***/****-', 2, 10);
-        //return '**'.substr($doc, 2, -6).'******';
-        //return strrev(preg_replace('/\d/', '*',  strrev($doc), 10));
         endif;
     }
 endif;
@@ -522,9 +517,7 @@ endif;
 if (!function_exists('mascara_cartao')) :
     function mascara_cartao($card)
     {
-        return substr_replace($card, '********', 2, 8);
-        //return '************'.substr($card, 12);
-        //return strrev(preg_replace('/\d/', '*',  strrev($card), 12));
+        return substr_replace($card, '**** **** **** ', 0, 15);
     }
 endif;
 
@@ -662,7 +655,6 @@ if (!function_exists('tratarEndereco')) :
 
         //aqui será impresso o nome resultante com a junção
         //do array em favor de se obter
-        //return abreviar(implode(" ",$split_name));
         $novo = implode(" ", $split_name);
         if (!empty($stringFinal)) {
             $novo .= ' ' . $stringFinal;
@@ -693,7 +685,6 @@ if (!function_exists('tratarEndereco2')) :
         }
 
         //>>>>>>>>remover range de cep do edm e lie
-        // $name = preg_replace('(\([^\)]+\))', '', $name); // remove tudo nos parenteses
         $name = preg_replace('(\((([\d])|(ate))[^\)]+\))', '', $name); //(1890 ate 7888), (115 ao 200), (9000 par), ...
         $name = preg_replace('(- de.*)', '', $name); // - de 100 a 200
         $name = preg_replace('(- ate.*)', '', $name); // - ate 900
@@ -766,11 +757,6 @@ if (!function_exists('tratarEndereco2')) :
         if (count($split_name) > 2) { // se o nome tiver + d 2 palavras
             for ($i = 0; $i < $limite; $i++) {
 
-                /*
-				if (in_array(strtolower($split_name[$i]), $palavrasAbreviadas)){
-					continue;
-				}*/
-
                 // procuro uma palavra com mais de 3 digitos para manter como primeiro nome
                 if (strlen($split_name[$i]) > 3 && $primeiro_nome == '' && !in_array(strtolower($split_name[$i]), $palavrasAbreviadas)) {
                     //echo "primeiro nome = ".$split_name[$i].'<br>';
@@ -821,5 +807,3 @@ if (!function_exists('tratarEndereco2')) :
         return $end;
     }
 endif;
-
-//pra formatar o cpf assim ***.***.888-** ou 888.***.***-**
