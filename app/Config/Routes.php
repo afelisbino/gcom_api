@@ -128,6 +128,7 @@ $routes->group('api', function ($routes) {
 				$routes->patch('enable', 'Funcionario::enableEmployee', ['filter' => 'auth_user']);
 				$routes->patch('disable', 'Funcionario::disableEmployee', ['filter' => 'auth_user']);
 			});
+
 			$routes->group('clients', function ($routes) {
 				$routes->get('list', 'Usuario::listClients');
 				$routes->post('new', 'Usuario::newClient');
@@ -143,6 +144,7 @@ $routes->group('api', function ($routes) {
 				$routes->post('logout', "Autenticacao::logoutEmployee", ['filter' => 'auth_user']);
 				$routes->get('authorization', "Autenticacao::validConnectionToken", ['filter' => 'auth_user']);
 			});
+
 			$routes->group('client', function ($routes) {
 				$routes->get('login', "Autenticacao::loginClient");
 				$routes->post('logout', "Autenticacao::logoutClient");
@@ -226,6 +228,12 @@ $routes->group('api', function ($routes) {
 				$routes->delete('delete', 'TelefoneService::deletePhone', ['filter' => 'auth_client']);
 				$routes->get('get', 'TelefoneService::getPhone', ['filter' => 'auth_client']);
 				$routes->get('list', 'TelefoneService::listPhone', ['filter' => 'auth_client']);
+			});
+
+			$routes->group('card', function($routes){
+				$routes->post('new', 'CartaoService::newCard', ['filter' => 'auth_client']);
+				$routes->delete('delete', 'CartaoService::deleteCard', ['filter' => 'auth_client']);
+				$routes->get('list', 'CartaoService::listCards', ['filter' => 'auth_client']);
 			});
 		});
 

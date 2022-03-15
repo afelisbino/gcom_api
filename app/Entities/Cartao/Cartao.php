@@ -2,7 +2,10 @@
 
 namespace App\Entities\Cartao;
 
+use App\Entities\Pessoa\Cliente;
+use App\Entities\Uuid\Uuid;
 use App\Models\CartaoModel;
+use App\Models\CartaoPessoaModel;
 
 class Cartao{
 
@@ -13,7 +16,7 @@ class Cartao{
     private $car_nome_impresso;
     private $car_tipo;
 
-    public function __construct(int $car_id = null, string $car_numero = null, $car_validade = null, string $car_cod_seguranca = null, string $car_nome_impresso = null, string $car_tipo = null){
+    public function __construct($car_id = null, string $car_numero = null, $car_validade = null, string $car_cod_seguranca = null, string $car_nome_impresso = null, string $car_tipo = null){
 
         $this->car_id = $car_id;
         $this->car_numero = $car_numero;
@@ -25,7 +28,7 @@ class Cartao{
         helper('functions_helpers');
     }
 
-    public function setCarId(int $car_id){
+    public function setCarId($car_id){
         $this->car_id = $car_id;
     }
 
@@ -46,83 +49,80 @@ class Cartao{
     }
 
     public function setCarTipo(string $car_tipo){
-        $this->car_tipo = Cryptography('encrypt', $car_tipo);
+        $this->car_tipo = $car_tipo;
     }
 
-    public function getCarId():int{
+    public function getCarId(){
         return $this->car_id;
     }
 
-    public function getCarNumero():string{
+    public function getCarNumero(){
         return $this->car_numero;
     }
 
-    public function getCarValidade():string{
+    public function getCarValidade(){
         return $this->car_validade;
     }
 
-    public function getCarCodSeguranca():string{
+    public function getCarCodSeguranca(){
         return $this->car_cod_seguranca;
     }
 
-    public function getCarNome():string{
+    public function getCarNome(){
         return $this->car_nome_impresso;
     }
 
-    public function getCarTipo():string{
+    public function getCarTipo(){
         return $this->car_tipo;
     }
 
-    public function salvarCartao(Cartao $cartao):array{
-
-        if(empty($cartao->getCarNumero())){
-            return ['status' => false, 'msg' => "Cartão não informado"];
-        }
-        else if(empty($cartao->getCarValidade())){
-            return ['status' => false, 'msg' => "Validade do cartão não informado"];
-        }
-        else if(empty($cartao->getCarCodSeguranca())){
-            return ['status' => false, 'msg' => "Codigo de segurança do cartão não informado"];
-        }
-        else if(empty($cartao->getCarNome())){
-            return ['status' => false, 'msg' => "Nome do titular do cartão não informado"];
-        }
-        else if(empty($cartao->getCarTipo())){
-            return ['status' => false, 'msg' => "Tipo do cartao não informado"];
-        }
+    public function salvarCartao(Cartao $cartao, Cliente $cliente, Uuid $uuid):array{
 
         $cartaoModel = new CartaoModel();
 
-        $cartao->setCarNumero($cartao->getCarNumero());
-        $cartao->setCarValidade(date('Y-m', $cartao->getCarValidade()));
-        $cartao->setCarCodSeguranca($cartao->getCarCodSeguranca());
-        $cartao->setCarNome(strtoupper($cartao->getCarNome()));
-        $cartao->setCarTipo(strtolower($cartao->getCarTipo()));
+        $this->setCarNumero($cartao->getCarNumero());
+        $this->setCarValidade($cartao->getCarValidade());
+        $this->setCarCodSeguranca($cartao->getCarCodSeguranca());
+        $this->setCarNome(strtoupper($cartao->getCarNome()));
+        $this->setCarTipo(strtolower($cartao->getCarTipo()));
 
-        $cartaoModel->newCard($cartao);
+        if($cartaoModel->isDuplicado($this->getCarNumero())){
+            return ['status' => false, "msg" => "Cartão ja cadastrado no sistema!"];
+        }
+        else if($cartaoModel->newCard($cartao)){
 
-        return ['status'=> true, 'msg' => 'Cartão adicionado com sucesso!'];
+            $cartaoPessoaModel = new CartaoPessoaModel();
+
+            $this->setCarId($cartaoModel->getInsertID());
+
+            if($cartaoPessoaModel->newPeopleCard($this, $cliente, $uuid)){
+                return ['status'=> true, 'msg' => 'Cartão adicionado com sucesso!'];
+            }
+            else{
+                return ['status'=> false, 'msg' => 'Falha ao cadastrar cartão!'];
+            }
+        }
+        else{
+            return ['status'=> false, 'msg' => 'Falha ao cadastrar cartão!'];
+        }
     }
 
-    public function buscarCartao(int $car_id):Cartao{
+    public function buscarCartao(int $car_id, int $pes_id):array{
 
-        if(empty($car_id)){
-            return new Cartao();
+        if(empty($car_id) || empty($pes_id)){
+            return ['status' => false, 'msg' => 'Cartão não informado'];
         }
 
         $cartaoModel = new CartaoModel();
 
-        $where = ['car_id' => $car_id];
+        $buscaCartao = $cartaoModel->getCard(['car_id' => $car_id, 'cartao_pessoa.pes_id' => $pes_id]);
 
-        $buscaCartao = $cartaoModel->getCard($where);
-
-        return new Cartao(
-            $buscaCartao->getCarId(),
-            mascara_cartao(Cryptography('decrypt', $buscaCartao->getCarNumero())),
-            getDataBR(Cryptography('decrypt', $buscaCartao->getCarValidade())),
-            $buscaCartao->getCarCodSeguranca(),
-            $buscaCartao->getCarNome(),
-            ucfirst(Cryptography('decrypt', $buscaCartao->getCarTipo()))
+        return array(
+            "car_id" => Cryptography('encrypt', $buscaCartao->getCarId()),
+            "car_numero" => mascara_cartao(Cryptography('decrypt', $buscaCartao->getCarNumero())),
+            "car_validade" => getDataBR(Cryptography('decrypt', $buscaCartao->getCarValidade())),
+            "car_titular" => Cryptography('decrypt', $buscaCartao->getCarNome()),
+            "car_tipo" => ucfirst($buscaCartao->getCarTipo())
         );
     }
 
@@ -133,38 +133,42 @@ class Cartao{
 
         $cartaoModel = new CartaoModel();        
 
-        $where = ['pes_id' => $pes_id];
+        $listaCartao = $cartaoModel->getListCard(['cartao_pessoa.pes_id' => $pes_id]);
 
-        $listaCartao = $cartaoModel->getListCard($where);
-
-        $i = 0;
         $resp = [];
 
-        $resp['status'] = true;
+        if(empty($listaCartao)){
+            $resp['status'] = false;
+            $resp['msg'] = "Nenhum cartão encontrado";
+        }
+        else{
+            $l = 0;
 
-        foreach($listaCartao as $cartao){
-            $resp['data'][$i] = new Cartao(
-                $cartao->getCarId(),
-                mascara_cartao(Cryptography('decrypt', $cartao->getCarNumero())),
-                getDataBR(Cryptography('decrypt', $cartao->getCarValidade())),
-                $cartao->getCarCodSeguranca(),
-                $cartao->getCarNome(),
-                ucfirst(Cryptography('decrypt', $cartao->getCarTipo()))
-            );
+            $resp['status'] = true;
+
+            foreach($listaCartao as $cartao){
+                $resp['data'][$l]['car_id'] = Cryptography('encrypt', $cartao->getCarId());
+                $resp['data'][$l]['car_numero'] = mascara_cartao(Cryptography('decrypt', $cartao->getCarNumero()));
+                $resp['data'][$l]['car_validade'] = getDataBR(Cryptography('decrypt', $cartao->getCarValidade()));
+                $resp['data'][$l]['car_titular'] = Cryptography('decrypt',$cartao->getCarNome());
+                $resp['data'][$l]['car_titular'] = ucfirst($cartao->getCarTipo());
+
+                $l++;
+            }
         }
 
         return $resp;
     }
 
-    public function excluirCartao(int $car_id):array{
+    public function excluirCartao(int $car_id, int $pes_id):array{
         
-        if(empty($car_id)){
+        if(empty($car_id) || empty($pes_id)){
             return ['status' => false, 'msg' => "Cartão não informado"];
         }
 
-        $cartaoModel = new CartaoModel();
+        $cartaoPessoaModel = new CartaoPessoaModel();
 
-        $cartaoModel->deleteCard($car_id);
+        $cartaoPessoaModel->deletePeopleCard($car_id, $pes_id);
 
         return ['status' => true, 'msg' => "Cartão removido com sucesso"];
     }

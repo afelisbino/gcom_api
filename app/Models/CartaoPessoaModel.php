@@ -1,4 +1,5 @@
 <?php
+namespace App\Models;
 
 use App\Entities\Cartao\Cartao;
 use App\Entities\Pessoa\Pessoa;
@@ -25,8 +26,11 @@ class CartaoPessoaModel extends Model{
         return $this->save($insert);
     }
 
-    public function deletePeopleCard(int $car_id):bool{
+    public function deletePeopleCard(int $car_id, int $pes_id){
 
-        return $this->delete($car_id, true);
+        $this->where('pes_id', $pes_id);
+        $this->where('car_id', $car_id);
+
+        $this->delete();
     }
 }
