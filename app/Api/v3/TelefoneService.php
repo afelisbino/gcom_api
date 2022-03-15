@@ -43,10 +43,10 @@ class TelefoneService extends ResourceController{
             $dados['tel_tipo'],
             $dados['tel_whatsapp']
         );
-        
+
         $salvaTelefoneCliente = $telefoneCliente->salvarTelefone($telefoneCliente, $cliente, $uuid);
 
-        $this->respondCreated($salvaTelefoneCliente, "Success");
+        return $this->respondCreated($salvaTelefoneCliente, "Success");
     }
 
     public function updatePhone(){
@@ -113,7 +113,7 @@ class TelefoneService extends ResourceController{
             $resp['status'] = true;
             $resp['data'] = [
                 'tel_id' => Cryptography('encrypt', $buscaTelefone->getTelId()),
-                'tel_numero' => mascara_telefone($buscaTelefone->getTelNumero()),
+                'tel_numero' => ($buscaTelefone->getTelTipo() == 'movel') ? mascara_celular(Cryptography('decrypt',$buscaTelefone->getTelNumero())) : mascara_telefone(Cryptography('decrypt', $buscaTelefone->getTelNumero())),
                 'tel_ddd' => $buscaTelefone->getTelDDD(),
                 'tel_tipo' => $buscaTelefone->getTelTipo(),
                 'tel_whatsapp' => $buscaTelefone->getTelWhatsApp()

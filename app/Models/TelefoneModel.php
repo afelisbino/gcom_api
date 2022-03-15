@@ -22,7 +22,7 @@ class TelefoneModel extends Model{
 
         $insert['tel_numero'] = $telefone->getTelNumero();
         $insert['tel_ddd'] = $telefone->getTelDDD();
-        $insert['tel_tipo'] = $telefone->getTelWhatsApp();
+        $insert['tel_tipo'] = $telefone->getTelTipo();
         $insert['tel_whatsapp'] = $telefone->getTelWhatsApp();
 
         return $this->save($insert);
@@ -32,7 +32,7 @@ class TelefoneModel extends Model{
         $update['tel_id'] = $telefone->getTelId();
         $update['tel_numero'] = $telefone->getTelNumero();
         $update['tel_ddd'] = $telefone->getTelDDD();
-        $update['tel_tipo'] = $telefone->getTelWhatsApp();
+        $update['tel_tipo'] = $telefone->getTelTipo();
         $update['tel_whatsapp'] = $telefone->getTelWhatsApp();
 
         return $this->save($update);

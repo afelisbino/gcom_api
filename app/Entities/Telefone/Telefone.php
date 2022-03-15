@@ -39,7 +39,7 @@ class Telefone{
     }
 
     public function setTelTipo(string $tel_tipo):void{
-        $this->tel_tipo = Cryptography('encrypt', $tel_tipo);
+        $this->tel_tipo = $tel_tipo;
     }
 
     public function setTelWhatsApp(bool $tel_whatsapp):void{
@@ -68,7 +68,7 @@ class Telefone{
 
     public function salvarTelefone(Telefone $telefone, Cliente $cliente, Uuid $uuid):array{
 
-        $this->setTelNumero($telefone->getTelNumero());
+        $this->setTelNumero(somenteNumeros($telefone->getTelNumero()));
         $this->setTelDDD($telefone->getTelDDD());
         $this->setTelTipo($telefone->getTelTipo());
         $this->setTelWhatsApp($telefone->getTelWhatsApp());
@@ -100,7 +100,7 @@ class Telefone{
     public function alterarTelefone(Telefone $telefone):array{
         
         $this->setTelId($telefone->getTelId());
-        $this->setTelNumero($telefone->getTelNumero());
+        $this->setTelNumero(somenteNumeros($telefone->getTelNumero()));
         $this->setTelDDD($telefone->getTelDDD());
         $this->setTelTipo($telefone->getTelTipo());
         $this->setTelWhatsApp($telefone->getTelWhatsApp());
@@ -121,14 +121,9 @@ class Telefone{
 
         $telefonePessoaModel = new TelefonePessoaModel();
 
-        $excluiTelefone = $telefonePessoaModel->deletePeoplePhone($tel_id);
+        $telefonePessoaModel->deletePeoplePhone($tel_id);
 
-        if($excluiTelefone){
-            return ['status' => true, 'msg' => "Telefone excluido com sucesso!"];
-        }
-        else{
-            return ['status' => false, 'msg' => "Falha ao excluir telefone!"];
-        }
+        return ['status' => true, 'msg' => "Telefone excluido com sucesso!"];
     }
 
     public function buscarTelefone(int $tel_id):Telefone{
@@ -145,7 +140,7 @@ class Telefone{
                 $buscaTelefone->getTelId(),
                 Cryptography('decrypt', $buscaTelefone->getTelNumero()),
                 Cryptography('decrypt', $buscaTelefone->getTelDDD()),
-                Cryptography('decrypt', $buscaTelefone->getTelTipo()),
+                $buscaTelefone->getTelTipo(),
                 $buscaTelefone->getTelWhatsApp()
             );
         }
@@ -166,9 +161,9 @@ class Telefone{
             
             foreach ($listaTelefonePessoa as $telefone) {
                 $resp['data'][$l]['tel_id'] = Cryptography('encrypt', $telefone->getTelId());
-                $resp['data'][$l]['tel_numero'] = Cryptography('decrypt', $telefone->getTelNumero());            
+                $resp['data'][$l]['tel_numero'] = ($telefone->getTelTipo() == 'movel') ? mascara_celular(Cryptography('decrypt',$telefone->getTelNumero())) : mascara_telefone(Cryptography('decrypt', $telefone->getTelNumero()));            
                 $resp['data'][$l]['tel_ddd'] = Cryptography('decrypt', $telefone->getTelDDD());
-                $resp['data'][$l]['tel_tipo'] = Cryptography('decrypt', $telefone->getTelTipo());
+                $resp['data'][$l]['tel_tipo'] = $telefone->getTelTipo();
                 $resp['data'][$l]['tel_whatsapp'] = $telefone->getTelWhatsApp();
 
                 $l ++;
