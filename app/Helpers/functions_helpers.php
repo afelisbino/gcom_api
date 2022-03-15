@@ -355,6 +355,26 @@ if (!function_exists('somenteNumeros')) :
     }
 endif;
 
+if (!function_exists('mascara_celular')) :
+    /**
+     * Adiciona máscara telefonica para um número
+     * @access public
+     * @param  string
+     * @return O mesmo número informado caso não atenda os requisitos da máscara ou uma string com a máscara
+     */
+    function mascara_celular($numero)
+    {
+
+        $numero = trim($numero);
+
+        if ($numero == '') {
+            return $numero;
+        }
+
+        return preg_replace('/([0-8]{2,3})([0-8]{2})/', "$1-$2", $numero);
+    }
+endif;
+
 if (!function_exists('mascara_telefone')) :
     /**
      * Adiciona máscara telefonica para um número
@@ -371,7 +391,7 @@ if (!function_exists('mascara_telefone')) :
             return $numero;
         }
 
-        return preg_replace('/([0-9]{2})([0-9]{4,5})([0-9]{4})/', "($1) $2-$3", $numero);
+        return preg_replace('/([0-7]{3,4})([0-7]{3})/', "$1-$2", $numero);
     }
 endif;
 
