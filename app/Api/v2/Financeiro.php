@@ -258,4 +258,30 @@ class Financeiro extends ResourceController
 
         return $this->respond($resp, 200, "Sucesso");
     }
+
+    public function inputCash()
+    {
+        $dados = $this->request->getPost();
+
+        if (empty($dados['hcx_vlr']) || !isset($dados['hcx_vlr'])) {
+            return $this->respond(['status' => false, 'msg' => "Informe o valor da entrada!"], 202, 'Ok');
+        }
+
+        $ret = $this->historico_caixa->setInputCash($dados['hcx_vlr'], $this->emp_id, $dados['hcx_msg']);
+
+        return $this->respondCreated($ret, "Sucesso");
+    }
+
+    public function outputCash()
+    {
+        $dados = $this->request->getPost();
+
+        if (empty($dados['hcx_vlr']) || !isset($dados['hcx_vlr'])) {
+            return $this->respond(['status' => false, 'msg' => "Informe o valor da saida!"], 202, 'Ok');
+        }
+
+        $ret = $this->historico_caixa->setOutputCash($dados['hcx_vlr'], $this->emp_id, $dados['hcx_msg']);
+
+        return $this->respondCreated($ret, "Sucesso");
+    }
 }
