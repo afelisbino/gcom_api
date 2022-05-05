@@ -193,6 +193,8 @@ $routes->group('api', function ($routes) {
 			});
 			$routes->group('history', function ($routes) {
 				$routes->get('view', 'Financeiro::historicCashHandling', ['filter' => 'auth_system']);
+				$routes->post('input', 'Financeiro::inputCash', ['filter' => 'auth_system']);
+				$routes->post('output', 'Financeiro::outputCash', ['filter' => 'auth_system']);
 			});
 		});
 
