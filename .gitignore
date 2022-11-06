@@ -1,2 +1,4 @@
 .env
 writable
+.devcontainer/devcontainer.json
+.devcontainer/Dockerfile

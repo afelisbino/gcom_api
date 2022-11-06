@@ -1,4 +1,5 @@
 <?php
+
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
@@ -22,7 +23,7 @@ class App extends BaseConfig
 	 *
 	 * @var string
 	 */
-	public $baseURL = '';
+	public $baseURL = 'http://localhost:8181/api/public/';
 
 	/**
 	 * --------------------------------------------------------------------------
@@ -35,7 +36,7 @@ class App extends BaseConfig
 	 *
 	 * @var string
 	 */
-	public $indexPage = '';
+	public $indexPage = 'index.php';
 
 	/**
 	 * --------------------------------------------------------------------------
