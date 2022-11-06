@@ -208,6 +208,24 @@ $routes->group('api', function ($routes) {
 		});
 	});
 
+	$routes->group('v3', ['namespace' => 'App\Api\v3'], function ($routes) {
+		$routes->group('cliente', function ($routes) {
+			$routes->get('buscar', 'Cliente::buscarPessoa');
+			$routes->post('salvar', 'Cliente::salvarPessoa');
+		});
+		$routes->group('product', function ($routes) {
+			$routes->get('list', 'Produto::getProducts');
+		});
+
+		$routes->group('categories', function ($routes) {
+			$routes->get('list', 'Categoria::getCategories');
+		});
+
+		$routes->group('pedido', function ($routes) {
+			$routes->post('gerar', "Pedido::gerarPedido");
+		});
+	});
+
 	$routes->group('config', ['namespace' => 'App\Controllers'], function ($routes) {
 		$routes->group('user', function ($routes) {
 			$routes->post('first', 'UsersController::newEmployee');

@@ -12,10 +12,8 @@ class PedidoModel extends Model
     protected $allowedFields = [
         'ped_data',
         'ped_vlr_total',
-        'ped_forma_pag',
         'ped_status',
-        'pes_id',
-        'cxa_id'
+        'pes_id'
     ];
 
     public function getTotalSalesValue($where){
