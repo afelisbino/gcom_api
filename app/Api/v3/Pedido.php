@@ -77,9 +77,10 @@ class Pedido extends ResourceController
         if (isset($dados['dadosVenda'])) {
             $saidaProdutoModel = new SaidaProdutoModel();
             $saidaProdutoPedidoModel = new SaidaProdutoPedidoModel();
-            $pedidoEntity = new PedidoEntity(0, null, 0, null, new PessoaEntity());
+            $pedidoEntity = new PedidoEntity(0, null, 0, null, 0, new PessoaEntity());
 
             $pedidoEntity->setPed_vlr_total($dados['dadosVenda']['totalVenda']);
+            $pedidoEntity->setEmp_id($recuperaSistema->emp_id);
 
             if (!empty($this->pes_id)) {
                 $pedidoEntity->setPessoa(new PessoaEntity($this->pes_id));
