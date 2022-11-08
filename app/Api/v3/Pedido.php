@@ -56,9 +56,9 @@ class Pedido extends ResourceController
                     $dados['dadosCliente']['end_logradouro'],
                     $dados['dadosCliente']['end_bairro'],
                     $dados['dadosCliente']['end_numero'],
-                    $dados['dadosCliente']['end_complemento'],
+                    (!isset($dados['dadosCliente']['end_complemento']) || empty($dados['dadosCliente']['end_complemento'])) ? null : $dados['dadosCliente']['end_complemento'],
                     "São Carlos",
-                    (!empty($dados['dadosCliente']['end_taxa_pagamento'])) ? $dados['dadosCliente']['end_taxa_pagamento'] : 0,
+                    (!empty($dados['dadosCliente']['end_taxa_pagamento']) || isset($dados['dadosCliente']['end_taxa_pagamento'])) ? $dados['dadosCliente']['end_taxa_pagamento'] : 0,
                     $this->pes_id
                 );
 
@@ -83,7 +83,7 @@ class Pedido extends ResourceController
             $pedidoEntity->setEmp_id($recuperaSistema->emp_id);
 
             if (!empty($this->pes_id)) {
-                $pedidoEntity->setPessoa(new PessoaEntity($this->pes_id));
+                $pedidoEntity->setPessoa($this->pes_id);
             }
 
             $ped_id = $pedidoEntity->salvarPedido($pedidoEntity);
