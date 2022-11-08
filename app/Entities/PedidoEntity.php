@@ -136,8 +136,9 @@ class PedidoEntity
         $dadosPedido = [
             'ped_data' => date('Y-m-d H:i:s'),
             'ped_vlr_total' => $pedidoEntity->getPed_vlr_total(),
-            'ped_status' => 'confirmado',
-            'pes_id' => (empty($pedidoEntity->getPessoa()->getPesId()) || $pedidoEntity->getPessoa()->getPesId() === 0) ? null : $pedidoEntity->getPessoa()->getPesId()
+            'ped_status' => 'pendente',
+            'pes_id' => (empty($pedidoEntity->getPessoa()->getPesId()) || $pedidoEntity->getPessoa()->getPesId() === 0) ? null : $pedidoEntity->getPessoa()->getPesId(),
+            'emp_id' => $pedidoEntity->getEmp_id()
         ];
 
         $pedidoModel->save($dadosPedido);
