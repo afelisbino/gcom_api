@@ -11,6 +11,8 @@ class PedidoEntity
     private $ped_vlr_total;
     private $ped_status;
     private $emp_id;
+    private $ped_sequencia_delivery;
+    private $ped_troco_delivery;
     private PessoaEntity $pessoa;
 
     public function __construct(
@@ -137,6 +139,8 @@ class PedidoEntity
             'ped_data' => date('Y-m-d H:i:s'),
             'ped_vlr_total' => $pedidoEntity->getPed_vlr_total(),
             'ped_status' => 'pendente',
+            'ped_sequencia_delivery' => $pedidoEntity->getPed_sequencia_delivery(),
+            'ped_troco_delivery' => $pedidoEntity->getPed_troco_delivery(),
             'pes_id' => (empty($pedidoEntity->getPessoa()->getPesId()) || $pedidoEntity->getPessoa()->getPesId() === 0) ? null : $pedidoEntity->getPessoa()->getPesId(),
             'emp_id' => $pedidoEntity->getEmp_id()
         ];
@@ -144,6 +148,15 @@ class PedidoEntity
         $pedidoModel->save($dadosPedido);
 
         return $pedidoModel->getInsertID();
+    }
+
+    public function buscarProximaSequencia($emp_id): int
+    {
+        $pedidoModel = new PedidoModel();
+
+        $totalPedidosDelivery = $pedidoModel->getQuantidadeDelivery($emp_id);
+
+        return $totalPedidosDelivery->ped_total_pedido_delivery + 1;
     }
 
     /**
@@ -162,6 +175,46 @@ class PedidoEntity
     public function setEmp_id($emp_id)
     {
         $this->emp_id = $emp_id;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of ped_sequencia_delivery
+     */
+    public function getPed_sequencia_delivery()
+    {
+        return $this->ped_sequencia_delivery;
+    }
+
+    /**
+     * Set the value of ped_sequencia_delivery
+     *
+     * @return  self
+     */
+    public function setPed_sequencia_delivery($ped_sequencia_delivery)
+    {
+        $this->ped_sequencia_delivery = $ped_sequencia_delivery;
+
+        return $this;
+    }
+
+    /**
+     * Get the value of ped_troco_delivery
+     */
+    public function getPed_troco_delivery()
+    {
+        return $this->ped_troco_delivery;
+    }
+
+    /**
+     * Set the value of ped_troco_delivery
+     *
+     * @return  self
+     */
+    public function setPed_troco_delivery($ped_troco_delivery)
+    {
+        $this->ped_troco_delivery = $ped_troco_delivery;
 
         return $this;
     }
