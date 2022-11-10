@@ -47,12 +47,12 @@ class ProdutoModel extends Model
 
     public function saveProduct($dados)
     {
-        if (empty($dados['pro_codigo'])) {
-            $this->where('pro_nome', $dados['pro_nome']);
-        } else {
+        if (!empty($dados['pro_codigo'])) {
             $this->where('pro_codigo', $dados['pro_codigo']);
         }
 
+        $this->where('pro_nome', $dados['pro_nome']);
+        $this->where('cat_id', $dados['cat_id']);
         $this->where('emp_id', $dados['emp_id']);
 
         $verify = $this->get()->getRow();
