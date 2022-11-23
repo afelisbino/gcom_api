@@ -16,6 +16,7 @@ class PedidoModel extends Model
         'pes_id',
         'ped_sequencia_delivery',
         'ped_troco_delivery',
+        'ped_tipo_pagamento',
         'emp_id'
     ];
 
@@ -75,6 +76,30 @@ class PedidoModel extends Model
         $this->where('telefone.tel_id is not null');
         $this->where('pedido.emp_id', $emp_id);
         $this->where("date_format(ped_data, '%Y-%m-%d')", date('Y-m-d'));
+
+        return $this->get()->getRow();
+    }
+
+    public function getPedidoDeliveryPendente($emp_id)
+    {
+        $this->join('pessoa', 'pedido.pes_id = pessoa.pes_id');
+        $this->join('endereco', 'pessoa.pes_id = endereco.pes_id');
+        $this->join('telefone', 'pessoa.pes_id = telefone.pes_id');
+        $this->where('ped_status', 'pendente');
+        $this->where('end_id is not null');
+        $this->where('pedido.emp_id', $emp_id);
+        $this->orderBy('ped_data', "ASC");
+
+        return $this->get()->getRow();
+    }
+
+    public function getPedidoPendente($emp_id)
+    {
+        $this->join('pessoa', 'pedido.pes_id = pessoa.pes_id');
+        $this->where('ped_status', 'pendente');
+        $this->where('ped_sequencia_delivery', null);
+        $this->where('pedido.emp_id', $emp_id);
+        $this->orderBy('ped_data', "ASC");
 
         return $this->get()->getRow();
     }
