@@ -222,7 +222,15 @@ $routes->group('api', function ($routes) {
 		});
 
 		$routes->group('pedido', function ($routes) {
-			$routes->post('gerar', "Pedido::gerarPedido");
+			$routes->group('gerar', function ($routes) {
+				$routes->post('local', "Pedido::gerarPedidoLocal");
+				$routes->post('entrega', "Pedido::gerarPedidoDelivery");
+			});
+			$routes->group('buscar', function ($routes) {
+				$routes->get('pendentes', "Pedido::buscarPedidoPendente");
+				$routes->get('itens', "Pedido::buscarItensPedido");
+			});
+			$routes->post('atualizar', "Pedido::atualizarStatusPedido");
 		});
 	});
 
