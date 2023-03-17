@@ -5,26 +5,26 @@
     "homepage": "https://codeigniter.com",
     "license": "MIT",
     "require": {
-        "php": "^7.2 || ^8.0",
+        "php": "^7.4 || ^8.0",
         "ext-intl": "*"
-    },
-    "replace": {
-        "symfony/polyfill-intl-grapheme": "*",
-        "symfony/polyfill-intl-normalizer": "*",
-        "symfony/polyfill-php70": "*",
-        "symfony/polyfill-php72": "*"
     },
     "require-dev": {
         "ext-tokenizer": "*",
-        "codeigniter4/codeigniter4": "dev-develop",
-        "friendsofphp/php-cs-fixer": "^2.18",
-        "nexusphp/cs-config": "^2.1",
-        "phpunit/phpunit": "^9.4"
+        "codeigniter/coding-standard": "^1.1",
+        "codeigniter4/codeigniter4": "4.x-dev",
+        "friendsofphp/php-cs-fixer": "^3.1",
+        "nexusphp/cs-config": "^3.3",
+        "phpunit/phpunit": "^9.5"
     },
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-develop": "4.x-dev"
+        }
     },
     "autoload": {
         "psr-4": {
@@ -34,7 +34,7 @@
     "autoload-dev": {
         "psr-4": {
             "Translations\\Tests\\": "tests/Language/",
-            "Utils\\": "utils"
+            "Translations\\Tests\\AutoReview\\": "tests/AutoReview"
         }
     },
     "repositories": [

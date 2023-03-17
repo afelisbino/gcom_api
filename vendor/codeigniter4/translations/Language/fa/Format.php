@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CodeIgniter 4 framework.
+ * This file is part of CodeIgniter 4 framework.
  *
  * (c) CodeIgniter Foundation <admin@codeigniter.com>
  *
@@ -11,6 +11,8 @@
 
 // Format language settings
 return [
-	'invalidJSON'      => 'مشکلی در بررسی JSON وجود داشت: "{0}".',
-	'missingExtension' => 'افزونه‌ی SimpleXML برای فرمت‌دهی XML ضروری است.',
+    'invalidFormatter' => '"{0}" یک کلاس Formatter معتبر نیست.',
+    'invalidJSON'      => 'مشکلی در بررسی JSON وجود داشت: "{0}".',
+    'invalidMime'      => 'Formatter برای نوع داده "{0}" پیدا نشد.',
+    'missingExtension' => 'افزونه‌ی SimpleXML برای فرمت‌دهی XML ضروری است.',
 ];
