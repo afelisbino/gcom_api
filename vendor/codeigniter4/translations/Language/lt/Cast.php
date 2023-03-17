@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CodeIgniter 4 framework.
+ * This file is part of CodeIgniter 4 framework.
  *
  * (c) CodeIgniter Foundation <admin@codeigniter.com>
  *
@@ -11,10 +11,13 @@
 
 // Cast language settings
 return [
-	'jsonErrorDepth'         => 'Viršytas maksimalus dėklo gylis',
-	'jsonErrorStateMismatch' => 'Nepakankama tėkmė arba režimų neatitiimas',
-	'jsonErrorCtrlChar'      => 'Aptiktas nelauktas kontrolės simbolis',
-	'jsonErrorSyntax'        => 'Sintaksės klaida, netesingai suformuotas JSON',
-	'jsonErrorUtf8'          => 'Neteisingi UTF-8 simboliai, JSON gali būti neteisingai užkoduotas',
-	'jsonErrorUnknown'       => 'Nežinoma klaida',
+    'baseCastMissing'        => '"{0}" turi paveldėti "CodeIgniter\Entity\Cast\BaseCast" klasę.',
+    'invalidCastMethod'      => '"{0}" yra neteisingas cast metodas, teisingi metodai yra: ["get", "set"].',
+    'invalidTimestamp'       => 'Tipas "timestamp" teisingos laiko žymos.',
+    'jsonErrorCtrlChar'      => 'Aptiktas nelauktas kontrolės simbolis',
+    'jsonErrorDepth'         => 'Viršytas maksimalus dėklo gylis',
+    'jsonErrorStateMismatch' => 'Nepakankama tėkmė arba režimų neatitikimas',
+    'jsonErrorSyntax'        => 'Sintaksės klaida, netesingai suformuotas JSON',
+    'jsonErrorUnknown'       => 'Nežinoma klaida',
+    'jsonErrorUtf8'          => 'Neteisingi UTF-8 simboliai, JSON gali būti neteisingai užkoduotas',
 ];
